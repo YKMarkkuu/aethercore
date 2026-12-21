@@ -1,0 +1,417 @@
+/* ============================================
+   DESKTOP SHELL: window frame, taskbar, Start menu, tray, flyouts
+   ============================================
+   Tokens only (base.css / motion.css). Shell-specific tokens
+   (--taskbar-height, --start-*, --shadow-*, --z-*) live in base.css.
+   Do NOT leave transform / filter / will-change on .win after its
+   open animation: page modals are position:fixed children of the
+   window and would anchor to it instead of the viewport.
+   ============================================ */
+
+@keyframes shell-pop {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes win-open {
+    from { opacity: 0; transform: scale(0.985); }
+    to   { opacity: 1; transform: none; }
+}
+
+.desktop-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.desktop-surface {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    padding: 1.25rem 1.5rem 1rem;
+    background: linear-gradient(160deg, var(--accent-light) 0%, var(--accent-dark) 100%);
+}
+html.win-maximized .desktop-surface { padding: 0; }
+
+/* ===== WINDOW FRAME ===== */
+.win {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-primary);
+    border: 2px solid var(--accent-dark);
+    border-radius: 6px;
+    box-shadow: var(--shadow-window), inset 0 1px 0 var(--bevel-hi);
+    overflow: hidden;
+    animation: win-open var(--motion-window-in) var(--ease-out);
+}
+html.win-maximized .win { border-width: 0; border-radius: 0; }
+
+.win-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 4px 6px;
+    background: linear-gradient(180deg, var(--accent-light) 0%, var(--accent) 50%, var(--accent-dark) 100%);
+    color: var(--text-on-accent);
+    user-select: none;
+    flex-shrink: 0;
+}
+.win-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+.win-title span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.win-controls { display: flex; gap: 3px; flex-shrink: 0; }
+.win-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text-on-accent);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color var(--motion-hover) var(--ease-out),
+                border-color var(--motion-hover) var(--ease-out);
+}
+.win-btn:hover { background: var(--accent-hover-strong); border-color: var(--bevel-hi); }
+.win-btn-close:hover { background: var(--status-dnd-indicator); border-color: var(--bevel-hi); }
+.win-btn [data-icon-restore] { display: none; }
+html.win-maximized .win-btn [data-icon-restore] { display: inline-flex; }
+html.win-maximized .win-btn [data-icon-maximize] { display: none; }
+
+.win-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.win-body > .main-content { flex: 1; min-height: 0; }
+
+/* ===== TASKBAR ===== */
+.taskbar {
+    position: relative;
+    z-index: var(--z-taskbar);
+    display: flex;
+    align-items: stretch;
+    gap: 0.35rem;
+    height: var(--taskbar-height);
+    flex-shrink: 0;
+    padding: 2px 0 2px 4px;
+    background: linear-gradient(180deg, var(--accent-light) 0%, var(--accent) 12%, var(--accent-dark) 100%);
+    border-top: 2px solid var(--accent-hover-strong);
+}
+
+.start-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0 1rem 0 0.7rem;
+    border: 1px solid var(--start-border);
+    border-radius: 4px;
+    background: linear-gradient(180deg, var(--start-top) 0%, var(--start-bottom) 100%);
+    color: var(--text-on-accent);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 var(--bevel-hi);
+    transition: filter var(--motion-hover) var(--ease-out);
+}
+.start-btn:hover { filter: brightness(1.08); }
+.start-btn[aria-expanded="true"] { box-shadow: inset 0 2px 4px var(--start-border); }
+
+.taskbar-windows {
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+.task-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    max-width: 180px;
+    padding: 0 0.6rem;
+    border: 1px solid var(--accent-dark);
+    border-radius: 3px;
+    background: var(--accent);
+    color: var(--text-on-accent);
+    font: inherit;
+    font-size: 0.75rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--motion-hover) var(--ease-out);
+}
+.task-btn:hover { background: var(--accent-hover-strong); }
+.task-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.task-btn.is-active {
+    background: var(--accent-dark);
+    box-shadow: inset 0 2px 4px var(--start-border);
+    cursor: default;
+}
+.task-x {
+    display: inline-flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 2px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+.task-x:hover { background: var(--accent-dark); }
+
+/* ===== TRAY ===== */
+.tray {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    margin-left: auto;
+    padding: 0 0.5rem;
+    background: var(--accent-dark);
+    border-left: 1px solid var(--accent-hover-strong);
+    color: var(--text-on-accent);
+}
+.tray-item { position: relative; display: flex; align-items: center; }
+.tray-btn,
+.tray-note {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text-on-accent);
+    cursor: pointer;
+    transition: background-color var(--motion-hover) var(--ease-out);
+}
+.tray-btn:hover,
+.tray-btn[aria-expanded="true"] { background: var(--accent-hover-strong); border-color: var(--accent); }
+.tray-note { cursor: default; opacity: 0.55; }
+.tray-note.is-playing { opacity: 1; }
+.tray-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 14px;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: var(--status-dnd-indicator);
+    color: var(--text-on-accent);
+    font-size: 0.55rem;
+    font-weight: 700;
+    line-height: 14px;
+    text-align: center;
+}
+.tray-clock {
+    min-width: 3.6rem;
+    padding-left: 0.4rem;
+    font-size: 0.72rem;
+    text-align: right;
+}
+
+/* ===== FLYOUTS (tray) ===== */
+.flyout {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 4px);
+    z-index: var(--z-flyout);
+    width: 260px;
+    max-height: min(60vh, 420px);
+    overflow-y: auto;
+    background: var(--surface-primary);
+    color: var(--text-primary);
+    border: 2px solid var(--accent-dark);
+    border-radius: 6px;
+    box-shadow: var(--shadow-menu);
+    animation: shell-pop var(--motion-menu) var(--ease-out);
+}
+.flyout-title {
+    padding: 0.35rem 0.7rem;
+    background: linear-gradient(180deg, var(--surface-panel-header) 0%, var(--surface-secondary) 100%);
+    border-bottom: 1px solid var(--border-default);
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+.flyout-empty { padding: 0.8rem; font-size: 0.75rem; color: var(--text-muted); }
+.flyout-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.7rem;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    text-decoration: none;
+}
+.flyout-link:hover { background: var(--surface-hover); }
+.flyout-count {
+    padding: 0 0.4rem;
+    border-radius: 3px;
+    background: var(--accent);
+    color: var(--text-on-accent);
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+.flyout .friend-item[data-status="offline"] { opacity: 0.65; }
+.flyout .friend-item { padding: 0.35rem 0.7rem; border-radius: 0; }
+
+/* ===== START MENU ===== */
+.start-menu {
+    position: fixed;
+    left: 4px;
+    bottom: var(--taskbar-height);
+    z-index: var(--z-flyout);
+    display: flex;
+    flex-direction: column;
+    width: 300px;
+    max-height: calc(100vh - var(--taskbar-height) - 8px);
+    background: var(--surface-primary);
+    border: 2px solid var(--accent-dark);
+    border-radius: 6px 6px 0 0;
+    box-shadow: var(--shadow-menu);
+    animation: shell-pop var(--motion-menu) var(--ease-out);
+}
+.start-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.75rem;
+    background: linear-gradient(180deg, var(--accent-light) 0%, var(--accent-dark) 100%);
+    color: var(--text-on-accent);
+    text-decoration: none;
+}
+.start-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 2px solid var(--bevel-hi);
+    border-radius: 50%;
+    background: var(--surface-primary);
+    color: var(--accent-text);
+    font-weight: 700;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.start-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.start-name { font-size: 0.9rem; font-weight: 700; }
+.start-status { display: flex; align-items: center; font-size: 0.7rem; }
+.start-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 0.3rem;
+    overflow-y: auto;
+}
+.start-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.8rem;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+.start-item:hover,
+.start-item:focus-visible {
+    background: var(--accent);
+    color: var(--text-on-accent);
+    outline: 2px dotted var(--text-on-accent);
+    outline-offset: -2px;
+}
+.start-item .start-chevron { margin-left: auto; }
+.start-sub { display: flex; flex-direction: column; max-height: 180px; overflow-y: auto; padding-left: 1.4rem; }
+.start-sub .start-item { font-size: 0.75rem; }
+.start-sep { height: 1px; margin: 0.25rem 0.4rem; background: var(--border-light); border: 0; }
+.start-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.35rem 0.5rem;
+    background: linear-gradient(180deg, var(--surface-panel-header) 0%, var(--surface-secondary) 100%);
+    border-top: 1px solid var(--border-default);
+}
+.start-footer form { margin: 0; }
+.start-footer .start-item { width: auto; }
+
+/* ===== SPACE MEMBERS PANEL (moved out of the old right sidebar) ===== */
+.space-members-panel {
+    flex-shrink: 0;
+    width: 200px;
+    padding: 0.5rem;
+    overflow-y: auto;
+    background: var(--surface-primary);
+    border: 2px solid var(--border-default);
+    border-radius: 6px;
+}
+.space-members-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.3rem;
+    margin-bottom: 0.4rem;
+}
+.space-members-head .space-members-header { margin-bottom: 0; }
+.space-members-toggle {
+    display: inline-flex;
+    padding: 2px;
+    border: 1px solid var(--border-default);
+    border-radius: 3px;
+    background: var(--surface-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+}
+.space-members-toggle:hover { background: var(--surface-hover); }
+.space-members-panel.is-collapsed { width: 36px; padding: 0.4rem 0.25rem; overflow: hidden; }
+.space-members-panel.is-collapsed .space-members-body,
+.space-members-panel.is-collapsed .space-members-header { display: none; }
+.space-members-panel.is-collapsed .space-members-head { justify-content: center; }
+
+/* ===== SMALL SCREENS ===== */
+@media (max-width: 900px) {
+    .desktop-surface { padding: 0; }
+    .win { border-width: 0; border-radius: 0; }
+    .win-btn[data-win-action="maximize"],
+    .space-members-panel { display: none; }
+    .taskbar-windows { visibility: hidden; }
+    .flyout { position: fixed; right: 4px; width: min(92vw, 300px); bottom: calc(var(--taskbar-height) + 4px); }
+}
+@media (max-width: 480px) {
+    .tray-clock { display: none; }
+    .start-menu { width: calc(100vw - 8px); }
+}

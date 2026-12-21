@@ -356,7 +356,7 @@
             <!-- Top 8 Friends -->
             <div class="xp-panel">
                 <div class="xp-panel-header" style="display: flex; justify-content: space-between; align-items: center; font-size: 0.65rem; padding: 0.2rem 0.6rem;">
-                    <span>👥 Top 8 Friends</span>
+                    <span style="display: inline-flex; align-items: center; gap: 0.3rem;">@include('partials.icon', ['type' => 'users', 'size' => 12]) Top 8 Friends</span>
                     @if(auth()->id() === $user->id)
                         <button class="xp-edit-btn" onclick="toggleTopFriendsModal()" style="font-size: 0.5rem; padding: 0.05rem 0.5rem;">Edit</button>
                     @endif

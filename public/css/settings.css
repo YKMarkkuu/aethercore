@@ -44,11 +44,11 @@
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #3a7bd5, #1a4a9e);
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #fff;
+    color: var(--text-on-accent);
     font-weight: 700;
     font-size: 0.75rem;
     overflow: hidden;
@@ -140,7 +140,7 @@
 .settings-scrollarea.hidden { display: none; }
 .settings-scrollarea::-webkit-scrollbar { width: 10px; }
 .settings-scrollarea::-webkit-scrollbar-track { background: var(--surface-sunken); border-left: 1px solid var(--border-light); }
-.settings-scrollarea::-webkit-scrollbar-thumb { background: #c8c0b8; border: 1px solid var(--border-default); border-radius: 4px; }
+.settings-scrollarea::-webkit-scrollbar-thumb { background: var(--border-muted); border: 1px solid var(--border-default); border-radius: 4px; }
 
 .settings-section {
     padding-bottom: 1rem;

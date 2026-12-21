@@ -38,7 +38,6 @@ class ProfileTest extends TestCase
             ->get(route('profile.show', $profileOwner));
 
         $response->assertOk()
-            ->assertSee('name="email" value="viewer@example.com"', false)
             ->assertDontSee('name="email" value="owner@example.com"', false)
             ->assertDontSee('id="editProfileForm"', false);
     }

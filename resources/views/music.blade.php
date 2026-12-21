@@ -3,29 +3,27 @@
 @section('title', 'Music')
 @section('content')
 <div class="card">
-    <div class="card-header">🎵 Your Library</div>
-    <p style="color: #8888aa;">Your saved artists, albums, and playlists will appear here.</p>
+    <div class="card-header" style="display: flex; align-items: center; gap: 0.4rem;">
+        @include('partials.icon', ['type' => 'music', 'size' => 15])
+        Your Library
+    </div>
+    <p style="color: var(--text-muted);">Your saved artists, albums, and playlists will appear here.</p>
     <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
-        <div style="background: #1a1a2e; padding: 1.5rem; border-radius: 12px; flex: 1; min-width: 150px; text-align: center;">
-            <div style="font-size: 2rem;">🎤</div>
-            <div style="font-weight: 600; margin-top: 0.5rem;">0</div>
-            <div style="color: #8888aa; font-size: 0.8rem;">Artists</div>
-        </div>
-        <div style="background: #1a1a2e; padding: 1.5rem; border-radius: 12px; flex: 1; min-width: 150px; text-align: center;">
-            <div style="font-size: 2rem;">💿</div>
-            <div style="font-weight: 600; margin-top: 0.5rem;">0</div>
-            <div style="color: #8888aa; font-size: 0.8rem;">Albums</div>
-        </div>
-        <div style="background: #1a1a2e; padding: 1.5rem; border-radius: 12px; flex: 1; min-width: 150px; text-align: center;">
-            <div style="font-size: 2rem;">📋</div>
-            <div style="font-weight: 600; margin-top: 0.5rem;">0</div>
-            <div style="color: #8888aa; font-size: 0.8rem;">Playlists</div>
-        </div>
+        @foreach([['mic', 'Artists'], ['disc', 'Albums'], ['list', 'Playlists']] as [$icon, $label])
+            <div style="background: var(--surface-post); border: 1px solid var(--border-light); padding: 1.5rem; border-radius: 6px; flex: 1; min-width: 150px; text-align: center; color: var(--text-primary);">
+                <div style="color: var(--text-muted);">@include('partials.icon', ['type' => $icon, 'size' => 28])</div>
+                <div style="font-weight: 600; margin-top: 0.5rem;">0</div>
+                <div style="color: var(--text-muted); font-size: 0.8rem;">{{ $label }}</div>
+            </div>
+        @endforeach
     </div>
 </div>
 
 <div class="card">
-    <div class="card-header">🔥 Top Tracks</div>
-    <p style="color: #555;">Connect your music service to see your top tracks!</p>
+    <div class="card-header" style="display: flex; align-items: center; gap: 0.4rem;">
+        @include('partials.icon', ['type' => 'flame', 'size' => 15])
+        Top Tracks
+    </div>
+    <p style="color: var(--text-muted);">Connect your music service to see your top tracks!</p>
 </div>
 @endsection

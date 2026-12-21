@@ -4,7 +4,7 @@
 @section('content')
 
 <div class="xp-panel">
-    <div class="xp-panel-header">💬 Messages</div>
+    <div class="xp-panel-header" style="display: flex; align-items: center; gap: 0.3rem;">@include('partials.icon', ['type' => 'chat', 'size' => 12]) Messages</div>
     <div class="xp-panel-body">
         @forelse($conversations as $conversation)
             @php

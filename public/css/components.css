@@ -75,7 +75,7 @@
 }
 
 .post-item:hover {
-    background: var(--surface-primary);
+    background: var(--surface-hover);
 }
 
 .post-header {
@@ -108,7 +108,7 @@
 }
 .post-user:hover {
     text-decoration: underline;
-    color: var(--accent-dark);
+    color: var(--accent-text);
 }
 .post-time {
     font-size: 0.6rem;
@@ -251,7 +251,7 @@
 .post-comment-user {
     font-size: 0.7rem;
     font-weight: 700;
-    color: var(--accent-dark);
+    color: var(--accent-text);
     text-decoration: none;
     margin-right: 0.3rem;
 }
@@ -349,7 +349,7 @@
 
 .xp-right-stats .stat-number {
     font-weight: 700;
-    color: var(--accent-dark);
+    color: var(--accent-text);
     font-size: 0.9rem;
 }
 
@@ -456,7 +456,7 @@
     font-family: inherit;
 }
 .settings-nav-item:hover {
-    background: var(--surface-secondary);
+    background: var(--surface-hover);
 }
 .settings-nav-item.active {
     background: var(--accent);
@@ -629,7 +629,7 @@
     justify-content: center;
     font-size: 2.5rem;
     font-weight: 700;
-    color: var(--accent-dark);
+    color: var(--accent-text);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     overflow: hidden;
     flex-shrink: 0;
@@ -668,7 +668,7 @@
 
 .xp-profile-note {
     font-size: 0.8rem;
-    color: #4a5a7a;
+    color: var(--info-note-bg);
     font-style: italic;
     margin-top: 0.2rem;
 }
@@ -709,7 +709,7 @@
 .xp-stat-number {
     font-size: 1rem;
     font-weight: 700;
-    color: var(--accent-dark);
+    color: var(--accent-text);
     display: block;
 }
 
@@ -810,7 +810,7 @@
     transition: 0.2s;
 }
 .xp-friend-badge:hover {
-    background: var(--surface-secondary);
+    background: var(--surface-hover);
     border-color: var(--border-dark);
 }
 
@@ -825,7 +825,7 @@
     transition: 0.2s;
 }
 .xp-top-badge:hover {
-    background: var(--surface-secondary);
+    background: var(--surface-hover);
     border-color: var(--border-dark);
 }
 
@@ -864,7 +864,7 @@
 
 .xp-post-user {
     font-weight: 700;
-    color: var(--accent-dark);
+    color: var(--accent-text);
 }
 .xp-post-time {
     color: var(--text-muted);
@@ -1074,7 +1074,7 @@
 }
 .xp-friend-link:hover .xp-friend-name {
     text-decoration: underline;
-    color: var(--accent-dark);
+    color: var(--accent-text);
 }
 
 .xp-friend-avatar {
@@ -1235,7 +1235,7 @@
     border-left: 1px solid var(--border-light);
 }
 .chat-messages-xp::-webkit-scrollbar-thumb {
-    background: #c8c0b8;
+    background: var(--border-muted);
     border: 1px solid var(--border-default);
     border-radius: 4px;
 }
@@ -1265,8 +1265,8 @@
     align-items: center;
     gap: 0.4rem;
     padding: 0.35rem 1rem;
-    background: #fff6d9;
-    border-bottom: 1px solid #e0d090;
+    background: var(--warning-bg);
+    border-bottom: 1px solid var(--warning-border);
     color: var(--warning-text);
     font-size: 0.7rem;
 }
@@ -1318,7 +1318,7 @@
 .msg-username-xp {
     font-size: 0.8rem;
     font-weight: 700;
-    color: var(--accent-dark);
+    color: var(--accent-text);
 }
 .msg-time-xp {
     font-size: 0.55rem;
@@ -1473,7 +1473,7 @@
 }
 .reaction-picker-btn:hover {
     background: var(--surface-hover);
-    color: var(--accent-dark);
+    color: var(--accent-text);
     transform: scale(1.1);
 }
 .reaction-picker-btn svg {
@@ -1502,12 +1502,12 @@
     transition: 0.15s;
 }
 .msg-reaction-pill:hover {
-    background: var(--surface-secondary);
+    background: var(--surface-hover);
 }
 .msg-reaction-pill-mine {
-    background: #d8e6fb;
+    background: var(--surface-accent-tint);
     border-color: var(--accent);
-    color: var(--accent-dark);
+    color: var(--accent-text);
 }
 .msg-reaction-pill svg {
     width: 11px;
@@ -1550,7 +1550,7 @@
 .msg-shared-post-author {
     font-size: 0.7rem;
     font-weight: 700;
-    color: var(--accent-dark);
+    color: var(--accent-text);
 }
 .msg-shared-post-excerpt {
     font-size: 0.75rem;
@@ -1752,7 +1752,7 @@
     border-radius: 4px;
 }
 .friends-list-panel .xp-panel-body::-webkit-scrollbar-thumb {
-    background: #c8c0b8;
+    background: var(--border-muted);
     border: 1px solid var(--border-default);
     border-radius: 4px;
 }
@@ -1781,7 +1781,7 @@
 
 .friends-list-item .xp-friend-link:hover .xp-friend-name {
     text-decoration: underline;
-    color: var(--accent-dark);
+    color: var(--accent-text);
 }
 
 .friends-list-item .xp-friend-avatar {
@@ -1838,7 +1838,7 @@
     border-radius: 4px;
 }
 .friend-requests-panel .xp-panel-body::-webkit-scrollbar-thumb {
-    background: #c8c0b8;
+    background: var(--border-muted);
     border: 1px solid var(--border-default);
     border-radius: 4px;
 }
@@ -1867,7 +1867,7 @@
 
 .friend-request-item .xp-friend-link:hover .xp-friend-name {
     text-decoration: underline;
-    color: var(--accent-dark);
+    color: var(--accent-text);
 }
 
 .friend-request-item .xp-friend-avatar {
@@ -1930,7 +1930,7 @@
     border-radius: 4px;
 }
 .search-results-panel .xp-panel-body::-webkit-scrollbar-thumb {
-    background: #c8c0b8;
+    background: var(--border-muted);
     border: 1px solid var(--border-default);
     border-radius: 4px;
 }
@@ -1959,7 +1959,7 @@
 
 .search-result-item .xp-friend-link:hover .xp-friend-name {
     text-decoration: underline;
-    color: var(--accent-dark);
+    color: var(--accent-text);
 }
 
 .search-result-item .xp-friend-avatar {
@@ -2084,7 +2084,7 @@
     overflow: hidden;
 }
 .msg-reply-preview:hover {
-    color: var(--accent-dark);
+    color: var(--accent-text);
     border-left-color: var(--accent);
 }
 .msg-reply-preview-author {
@@ -2108,10 +2108,10 @@
     justify-content: space-between;
     gap: 0.5rem;
     padding: 0.3rem 0.75rem;
-    background: #eef4fc;
+    background: var(--surface-accent-tint);
     border-top: 1px solid #a8c8f0;
     font-size: 0.7rem;
-    color: var(--accent-dark);
+    color: var(--accent-text);
 }
 .reply-composer-bar-text {
     white-space: nowrap;
@@ -2182,8 +2182,8 @@
 
 /* ===== REACTION PICKER: shows which types you already used ===== */
 .reaction-picker-btn-active {
-    background: #d8e6fb;
-    color: var(--accent-dark);
+    background: var(--surface-accent-tint);
+    color: var(--accent-text);
     border-radius: 3px;
 }
 

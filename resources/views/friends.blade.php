@@ -42,7 +42,7 @@
                 </div>
             @empty
                 <div class="friends-empty-state">
-                    <span class="empty-icon">👥</span>
+                    <span class="empty-icon">@include('partials.icon', ['type' => 'users', 'size' => 32])</span>
                     <div class="empty-text">No friends yet</div>
                     <div class="empty-sub">Search for people to connect with!</div>
                 </div>
@@ -110,7 +110,7 @@
                     </div>
                 @empty
                     <div class="friends-empty-state">
-                        <span class="empty-icon">🔍</span>
+                        <span class="empty-icon">@include('partials.icon', ['type' => 'search', 'size' => 32])</span>
                         <div class="empty-text">No users found</div>
                         <div class="empty-sub">Try a different search term</div>
                     </div>

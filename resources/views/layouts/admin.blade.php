@@ -52,7 +52,7 @@
 <body style="height: auto; overflow-y: auto; overflow-x: hidden;">
     <div class="admin-shell">
         <aside class="admin-sidebar">
-            <div class="admin-sidebar-title">🛡️ Admin</div>
+            <div class="admin-sidebar-title">@include('partials.icon', ['type' => 'shield', 'size' => 16]) Admin</div>
 
             <a href="{{ route('admin.dashboard') }}" class="admin-nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                 <span>Dashboard</span>

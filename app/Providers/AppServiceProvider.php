@@ -38,15 +38,29 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
-        // partials.sidebar-left renders on every page (see layouts/app.blade.php),
+        // partials.start-menu renders on every page (see layouts/app.blade.php),
         // so its "Your Spaces" list needs $mySpaces available regardless
         // of which controller/route actually handled the request.
-        // partials.sidebar-right also needs it now, for the real
-        // Friends • Spaces count on the default profile-card view.
-        View::composer(['partials.sidebar-left', 'partials.sidebar-right'], function ($view) {
+        View::composer('partials.start-menu', function ($view) {
             $view->with('mySpaces', Auth::check()
                 ? Space::whereHas('members', fn ($q) => $q->where('user_id', Auth::id()))->get()
                 : collect());
+        });
+
+        // Tray: notification counts (as of this page load) and the Buddy List flyout.
+        View::composer('partials.tray', function ($view) {
+            if (! Auth::check()) {
+                $view->with(['unreadDms' => 0, 'pendingRequests' => 0, 'buddies' => collect()]);
+
+                return;
+            }
+
+            $user = Auth::user();
+            $view->with([
+                'unreadDms' => $user->getUnreadMessagesCount(),
+                'pendingRequests' => $user->friendRequests()->count(),
+                'buddies' => $user->getDirectMessageContacts()->load('profile'),
+            ]);
         });
 
         View::composer('partials.settings-content', function ($view) {

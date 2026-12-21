@@ -190,6 +190,7 @@
         @endif
     </div>
 
+    @include('partials.space-members-panel', ['space' => $space])
 </div>
 
 @include('partials.space-members-modal', ['space' => $space])
