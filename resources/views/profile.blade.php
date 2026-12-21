@@ -233,6 +233,7 @@
             <div id="editMode" style="display: none; margin-top: 0.5rem; border-top: 1px solid #d0c8c0; padding-top: 0.5rem;">
                 <form action="{{ route('profile.update') }}" method="POST" id="editProfileForm">
                     @csrf
+                    @method('PATCH')
                     <div style="margin-bottom: 0.5rem;">
                         <label style="font-size: 0.65rem; color: #6a6a6a; display: block;">Display Name</label>
                         <input type="text" name="display_name" value="{{ auth()->user()->profile->display_name ?? auth()->user()->name }}" class="settings-input" style="width: 100%;">
@@ -447,6 +448,7 @@
                 </div>
                 <form action="{{ route('profile.top-friends') }}" method="POST" id="topFriendsForm" data-selected-ids="{{ json_encode($user->profile->top_friends ?? []) }}">
                     @csrf
+                    @method('PATCH')
                     <div style="padding: 0.75rem 1rem; overflow-y: auto; max-height: 68vh;">
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem;">
                             <section aria-labelledby="topFriendsBrowseHeading">
@@ -706,6 +708,7 @@
         function finishUpload(blob) {
             const formData = new FormData();
             formData.append(imgAdjustState.fieldName, blob, imgAdjustState.file.name);
+            formData.append('_method', 'PATCH');
             formData.append('_token', document.querySelector('meta[name="csrf-token"]')?.content
                 || document.getElementById('editProfileForm').querySelector('input[name="_token"]').value);
 

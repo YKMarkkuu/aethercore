@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Illuminate\Validation\Rule;
 
 use App\Services\LastfmService;
 use Illuminate\Support\Facades\Cache;
@@ -475,6 +476,8 @@ class ProfileController extends Controller
     public function updateProfile(Request $request)
     {
         $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'email' => ['sometimes', 'required', 'string', 'email', 'max:255', Rule::unique('users')->ignore(auth()->id())],
             'status_message' => 'nullable|string|max:100',
             'avatar' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif|max:5120',
             'banner' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif|max:8192',
@@ -484,6 +487,17 @@ class ProfileController extends Controller
         ]);
 
         $user = auth()->user();
+        if ($request->has('name')) {
+            $user->name = $request->name;
+        }
+
+        if ($request->has('email') && $request->email !== $user->email) {
+            $user->email = $request->email;
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
+
         $profile = $user->profile;
         
         if (!$profile) {

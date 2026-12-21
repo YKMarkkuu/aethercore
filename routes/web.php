@@ -66,9 +66,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile/{user}/popover', [ProfileController::class, 'popover'])->name('profile.popover');
     Route::get('/users/{user}/popover', [ProfileController::class, 'popover'])->name('users.popover');
     Route::get('/profile/{user}', [ProfileController::class, 'show'])->name('profile.show');
-    Route::post('/profile/update', [ProfileController::class, 'updateProfile'])->name('profile.update');
+    Route::patch('/profile', [ProfileController::class, 'updateProfile'])->name('profile.update');
     Route::post('/profile/stats-period', [ProfileController::class, 'updateStatsPeriod'])->name('profile.stats-period');
-    Route::post('/profile/top-friends', [ProfileController::class, 'updateTopFriends'])->name('profile.top-friends');
+    Route::patch('/profile/top-friends', [ProfileController::class, 'updateTopFriends'])->name('profile.top-friends');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post('/status/update', [StatusController::class, 'update'])->name('status.update');
 
     Route::post('/presence/heartbeat', [PresenceController::class, 'heartbeat'])->name('presence.heartbeat');

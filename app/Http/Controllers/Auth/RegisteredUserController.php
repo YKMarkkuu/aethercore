@@ -31,14 +31,26 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'username' => ['required', 'string', 'max:255', 'unique:users', 'regex:/^[a-zA-Z0-9_]+$/'],
+            'username' => ['nullable', 'string', 'max:255', 'unique:users', 'regex:/^[a-zA-Z0-9_]+$/'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $username = $request->input('username');
+        if (!$username) {
+            $baseUsername = trim(preg_replace('/[^a-zA-Z0-9_]/', '_', explode('@', $request->email, 2)[0]), '_');
+            $baseUsername = substr($baseUsername ?: 'user', 0, 240);
+            $username = $baseUsername;
+            $suffix = 1;
+
+            while (User::where('username', $username)->exists()) {
+                $username = $baseUsername . '_' . $suffix++;
+            }
+        }
+
         $user = User::create([
-            'username' => $request->username,
+            'username' => $username,
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),

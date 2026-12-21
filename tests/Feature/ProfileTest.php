@@ -48,7 +48,7 @@ class ProfileTest extends TestCase
 
         $response = $this
             ->actingAs($user)
-            ->postJson('/profile/update', [
+            ->patchJson('/profile', [
                 'bio' => 'A freshly updated bio',
             ]);
 
@@ -65,8 +65,8 @@ class ProfileTest extends TestCase
         $firstFriend = User::factory()->create(['name' => 'First Friend', 'username' => 'first_friend']);
         $secondFriend = User::factory()->create(['name' => 'Second Friend', 'username' => 'second_friend']);
 
-        Profile::create(['user_id' => $firstFriend->id, 'display_name' => 'Updated First']);
-        Profile::create(['user_id' => $secondFriend->id, 'display_name' => 'Updated Second']);
+        $firstFriend->profile()->update(['display_name' => 'Updated First']);
+        $secondFriend->profile()->update(['display_name' => 'Updated Second']);
 
         foreach ([$firstFriend, $secondFriend] as $friend) {
             DB::table('friendships')->insert([
@@ -78,7 +78,7 @@ class ProfileTest extends TestCase
             ]);
         }
 
-        $response = $this->actingAs($user)->postJson(route('profile.top-friends'), [
+        $response = $this->actingAs($user)->patchJson(route('profile.top-friends'), [
             'friends' => [$secondFriend->id, $firstFriend->id],
         ]);
 
@@ -145,7 +145,7 @@ class ProfileTest extends TestCase
             ->assertRedirect('/');
 
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $this->assertSoftDeleted($user);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void
