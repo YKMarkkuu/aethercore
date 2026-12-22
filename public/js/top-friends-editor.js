@@ -27,21 +27,20 @@
 
         friends.forEach((friend, index) => {
             const row = document.createElement('div');
+            row.className = 'desktop-top-friend';
             row.dataset.friendId = friend.id;
-            row.style.cssText = 'display:flex;align-items:center;gap:0.4rem;padding:0.15rem 0.3rem;background:#f8f5ec;border:1px solid #d0c8c0;border-radius:4px;';
 
             const rank = document.createElement('span');
+            rank.className = 'desktop-top-friend-rank';
             rank.textContent = '#' + (index + 1);
-            rank.style.cssText = 'font-size:0.55rem;font-weight:700;color:#1a4a9e;min-width:16px;';
             row.appendChild(rank);
 
             const avatar = document.createElement('div');
-            avatar.style.cssText = 'width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#3a7bd5,#1a4a9e);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.55rem;color:#fff;flex-shrink:0;overflow:hidden;';
+            avatar.className = 'desktop-top-friend-avatar';
             if (friend.avatar_url) {
                 const image = document.createElement('img');
                 image.src = friend.avatar_url;
                 image.alt = '';
-                image.style.cssText = 'width:100%;height:100%;object-fit:cover;';
                 avatar.appendChild(image);
             } else {
                 avatar.textContent = friend.display_name.charAt(0).toUpperCase();
@@ -49,16 +48,15 @@
             row.appendChild(avatar);
 
             const info = document.createElement('div');
-            info.style.cssText = 'flex:1;min-width:0;';
+            info.className = 'desktop-top-friend-info';
             const link = document.createElement('a');
             link.href = friend.profile_url;
             link.textContent = friend.display_name;
-            link.style.cssText = 'font-size:0.65rem;color:#1e1e1e;text-decoration:none;display:block;';
+            link.className = 'desktop-top-friend-name';
             info.appendChild(link);
 
             const nowPlaying = document.createElement('div');
-            nowPlaying.className = 'friend-now-playing';
-            nowPlaying.style.cssText = 'display:none;font-size:0.5rem;color:#3a7bd5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-items:center;gap:0.2rem;';
+            nowPlaying.className = 'friend-now-playing desktop-top-friend-now-playing';
             const nowPlayingText = document.createElement('span');
             nowPlayingText.className = 'friend-now-playing-text';
             nowPlaying.appendChild(nowPlayingText);

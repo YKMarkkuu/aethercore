@@ -375,34 +375,7 @@
                             }
                         }
                     @endphp
-                    <div style="display: flex; flex-direction: column; gap: 0.2rem;" id="topFriendsList">
-                        @foreach($friendUsers as $index => $friend)
-                            <div style="display: flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0.3rem; background: #f8f5ec; border: 1px solid #d0c8c0; border-radius: 4px;" data-friend-id="{{ $friend->id }}">
-                                    <span style="font-size: 0.55rem; font-weight: 700; color: #1a4a9e; min-width: 16px;">#{{ $index + 1 }}</span>
-                                    <div class="xp-friend-avatar" style="width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #3a7bd5, #1a4a9e); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.55rem; color: #ffffff; flex-shrink: 0; overflow: hidden;">
-                                        @if($friend->profile && $friend->profile->avatar)
-                                            <img src="{{ asset('storage/' . $friend->profile->avatar) }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
-                                        @else
-                                            {{ $friend->name[0] }}
-                                        @endif
-                                    </div>
-                                    <div style="flex: 1; min-width: 0;">
-                                        <a href="{{ route('profile.show', $friend) }}" style="font-size: 0.65rem; color: #1e1e1e; text-decoration: none; display: block;">
-                                            {{ $friend->display_name }}
-                                        </a>
-                                        <div class="friend-now-playing" style="display: none; font-size: 0.5rem; color: #3a7bd5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-items: center; gap: 0.2rem;">
-                                            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
-                                                <path d="M9 18V5l12-2v13"/>
-                                                <circle cx="6" cy="18" r="3"/>
-                                                <circle cx="18" cy="16" r="3"/>
-                                            </svg>
-                                            <span class="friend-now-playing-text"></span>
-                                        </div>
-                                    </div>
-                            </div>
-                        @endforeach
-                    </div>
-                    <span id="topFriendsEmpty" style="font-size: 0.6rem; color: #6a6a6a; {{ $friendUsers->count() ? 'display: none;' : '' }}">No top friends set yet</span>
+                    @include('partials.profile.top-friends', ['friendUsers' => $friendUsers])
                 </div>
             </div>
 
