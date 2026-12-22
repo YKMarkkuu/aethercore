@@ -6,10 +6,6 @@
     </button>
 
     <div class="taskbar-windows" id="taskWindows" role="group" aria-label="Open windows">
-        <div class="task-btn is-active" aria-current="page">
-            @include('partials.icon', ['type' => $windowIcon, 'size' => 14])
-            <span>{!! $windowTitle !!}</span>
-        </div>
     </div>
     <template id="taskCloseIcon">@include('partials.icon', ['type' => 'close', 'size' => 10])</template>
 

@@ -1,14 +1,11 @@
 // Desktop shell: Start menu, tray flyouts, clock, window controls
-// (maximize / minimize / close), minimized-window taskbar buttons.
-// Server-rendered pages stay the source of truth: "minimize" just stores
-// the page's URL + title and returns to the desktop home; the taskbar
-// button reopens that URL. Inert on pages without #appWindow.
+// (maximize / minimize / close), and persistent taskbar window buttons.
 (function () {
     'use strict';
 
     var MAX_KEY = 'desktop:maximized';   // raw '1' / '0' (also read by an inline <head> script)
-    var MIN_KEY = 'desktop:minimized';   // JSON [{url, title}]
-    var MAX_MINIMIZED = 6;
+    var WINDOWS_KEY = 'aethercore.desktop.windows';
+    var memoryWindows = [];
 
     function load(key, fallback) {
         try {
@@ -20,6 +17,32 @@
         try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage unavailable */ }
     }
     function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+    function pathFor(url) {
+        var link = document.createElement('a');
+        link.href = url;
+        return link.pathname;
+    }
+
+    function loadWindows() {
+        try {
+            var stored = JSON.parse(localStorage.getItem(WINDOWS_KEY));
+            if (Array.isArray(stored)) {
+                memoryWindows = stored.filter(function (item) {
+                    return item && typeof item.url === 'string' && typeof item.title === 'string';
+                }).map(function (item) {
+                    return { url: item.url, title: item.title };
+                });
+            }
+        } catch (e) {
+            // Use the in-memory list when storage is unavailable or invalid.
+        }
+        return memoryWindows;
+    }
+
+    function saveWindows(windows) {
+        memoryWindows = windows;
+        try { localStorage.setItem(WINDOWS_KEY, JSON.stringify(windows)); } catch (e) { /* storage unavailable */ }
+    }
 
     // ===== POPUPS (Start menu + tray flyouts) =====
     function setExpanded(panel, value) {
@@ -128,13 +151,98 @@
         document.querySelector('.friends-search-input')?.focus();
     }
 
-    // ===== WINDOW CONTROLS =====
+    // ===== PERSISTENT TASKBAR WINDOWS =====
     var win = document.getElementById('appWindow');
+    var strip = document.getElementById('taskWindows');
+    var closeTpl = document.getElementById('taskCloseIcon');
+    var currentPath = window.location.pathname;
+    var homeUrl = win ? win.dataset.homeUrl : '/profile';
+    var homePath = pathFor(homeUrl);
+    var windows = loadWindows().filter(function (item) {
+        return pathFor(item.url) !== homePath;
+    });
+    if (windows.length !== memoryWindows.length) saveWindows(windows);
+
+    if (win) {
+        var currentUrl = win.dataset.windowUrl;
+        var currentTitle = win.dataset.windowTitle;
+
+        if (pathFor(currentUrl) !== homePath) {
+            var existing = windows.filter(function (item) {
+                return pathFor(item.url) === currentPath;
+            })[0];
+
+            if (existing) {
+                existing.url = currentUrl;
+                existing.title = currentTitle;
+            } else {
+                windows.push({ url: currentUrl, title: currentTitle });
+            }
+            saveWindows(windows);
+        }
+    }
+
+    function removeWindow(targetUrl) {
+        var targetPath = pathFor(targetUrl);
+        windows = windows.filter(function (item) {
+            return pathFor(item.url) !== targetPath;
+        });
+        saveWindows(windows);
+    }
+
+    function closeCurrentWindow(event) {
+        event.preventDefault();
+        if (win && pathFor(win.dataset.windowUrl) !== homePath) {
+            removeWindow(win.dataset.windowUrl);
+        }
+        window.location.href = homeUrl;
+    }
+
+    if (strip) {
+        strip.textContent = '';
+        windows.forEach(function (item) {
+            var group = document.createElement('div');
+            group.className = 'task-window';
+
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'task-btn';
+            button.dataset.windowUrl = item.url;
+            button.setAttribute('aria-label', item.title);
+            if (pathFor(item.url) === currentPath) {
+                button.classList.add('is-active');
+                button.setAttribute('aria-current', 'page');
+            }
+
+            var label = document.createElement('span');
+            label.textContent = item.title;
+            button.appendChild(label);
+            button.addEventListener('click', function () {
+                window.location.href = item.url;
+            });
+
+            var close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'task-x';
+            close.setAttribute('aria-label', 'Close ' + item.title);
+            if (closeTpl) close.appendChild(closeTpl.content.cloneNode(true));
+            close.addEventListener('click', function () {
+                var isCurrent = pathFor(item.url) === currentPath;
+                removeWindow(item.url);
+                group.remove();
+                if (isCurrent) window.location.href = homeUrl;
+            });
+
+            group.appendChild(button);
+            group.appendChild(close);
+            strip.appendChild(group);
+        });
+    }
+
+    // ===== WINDOW CONTROLS =====
     if (!win) return;
 
     var url = win.dataset.windowUrl;
-    var title = win.dataset.windowTitle;
-    var homeUrl = win.dataset.homeUrl;
 
     var maxBtn = win.querySelector('[data-win-action="maximize"]');
     if (maxBtn) {
@@ -155,46 +263,13 @@
     var minBtn = win.querySelector('[data-win-action="minimize"]');
     if (minBtn) {
         minBtn.addEventListener('click', function () {
-            var list = load(MIN_KEY, []).filter(function (w) { return w.url !== url; });
-            list.unshift({ url: url, title: title });
-            save(MIN_KEY, list.slice(0, MAX_MINIMIZED));
+            saveWindows(windows);
             window.location.href = homeUrl;
         });
     }
 
-    // Minimized windows: taskbar buttons that reopen the same URL.
-    var strip = document.getElementById('taskWindows');
-    var closeTpl = document.getElementById('taskCloseIcon');
-    var minimized = load(MIN_KEY, []).filter(function (w) { return w.url !== url; });
-    if (minimized.length !== load(MIN_KEY, []).length) save(MIN_KEY, minimized); // opened one: drop it
-
-    function forget(target) {
-        save(MIN_KEY, load(MIN_KEY, []).filter(function (w) { return w.url !== target; }));
-    }
-
-    if (strip) {
-        minimized.forEach(function (w) {
-            var btn = document.createElement('a');
-            btn.className = 'task-btn';
-            btn.href = w.url;
-            var label = document.createElement('span');
-            label.textContent = w.title;
-            btn.appendChild(label);
-            btn.addEventListener('click', function () { forget(w.url); });
-
-            var x = document.createElement('button');
-            x.type = 'button';
-            x.className = 'task-x';
-            x.setAttribute('aria-label', 'Close ' + w.title);
-            if (closeTpl) x.appendChild(closeTpl.content.cloneNode(true));
-            x.addEventListener('click', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                forget(w.url);
-                btn.remove();
-            });
-            btn.appendChild(x);
-            strip.appendChild(btn);
-        });
+    var closeBtn = win.querySelector('[data-win-action="close"]');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeCurrentWindow);
     }
 })();
