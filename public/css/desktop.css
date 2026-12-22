@@ -453,6 +453,7 @@ html.win-maximized .win-btn [data-icon-maximize] { display: none; }
 
 /* ===== DESKTOP ICONS ===== */
 .desktop-icon {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -465,6 +466,32 @@ html.win-maximized .win-btn [data-icon-maximize] { display: none; }
     text-align: center;
     text-decoration: none;
     cursor: default;
+}
+.desktop-icon-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 1rem;
+    padding: 0 3px;
+    border: 1px solid var(--bevel-hi);
+    border-radius: 3px;
+    background: var(--status-dnd-indicator);
+    color: var(--text-on-accent);
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+}
+.desktop-list-icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+}
+.desktop-list-widgets {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 .desktop-icon:hover,
 .desktop-icon:focus-visible {
