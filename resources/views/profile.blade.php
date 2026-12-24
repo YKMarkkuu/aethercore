@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('title', $user->name . "'s Profile")
+@if($desktop)
+@section('desktop')
+    @include('partials.desktop.surface', $desktop)
+@endsection
+@endif
 @section('content')
 
 @php
@@ -345,11 +350,14 @@
                 </div>
             </div>
 
-            @include('partials.profile.top-artists-rolodex', ['artists' => $user->lastfm_data['top_artists'] ?? []])
+            {{-- On your own profile these sit on the desktop behind this window. --}}
+            @if(auth()->id() !== $user->id)
+                @include('partials.profile.top-artists-rolodex', ['artists' => $user->lastfm_data['top_artists'] ?? []])
 
-            @include('partials.profile.top-albums-vinyl', ['albums' => $user->lastfm_data['top_albums'] ?? []])
+                @include('partials.profile.top-albums-vinyl', ['albums' => $user->lastfm_data['top_albums'] ?? []])
 
-            @include('partials.profile.top-songs-cassette', ['songs' => $user->lastfm_data['top_songs'] ?? []])
+                @include('partials.profile.top-songs-cassette', ['songs' => $user->lastfm_data['top_songs'] ?? []])
+            @endif
         </div>
 
         <!-- ===== RIGHT COLUMN: Top 8 Friends + Posts ===== -->

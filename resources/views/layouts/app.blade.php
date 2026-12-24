@@ -45,7 +45,10 @@
 <body>
     <div class="desktop-shell" id="desktopShell">
         <div class="desktop-surface">
-            @include('partials.window-frame')
+            @yield('desktop')
+            @unless($isDesktopHome)
+                @include('partials.window-frame')
+            @endunless
         </div>
 
         @include('partials.taskbar')

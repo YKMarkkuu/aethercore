@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Illuminate\Validation\Rule;
 
+use App\Services\DesktopData;
 use App\Services\LastfmService;
 use Illuminate\Support\Facades\Cache;
 
@@ -23,7 +24,7 @@ class ProfileController extends Controller
     /**
      * Valid Last.fm chart periods, used to guard against garbage query strings.
      */
-    protected const VALID_PERIODS = ['overall', '7day', '1month', '3month', '6month', '12month'];
+    public const VALID_PERIODS = ['overall', '7day', '1month', '3month', '6month', '12month'];
 
     /**
      * Display the logged-in user's profile.
@@ -160,7 +161,7 @@ class ProfileController extends Controller
     /**
      * Display any user's profile by ID.
      */
-    public function show(User $user)
+    public function show(User $user, DesktopData $desktopData)
     {
         // Also loads what partials.post-card needs for the Posts panel
         // below (likes/comments/repost data) — without this it silently
@@ -193,12 +194,14 @@ class ProfileController extends Controller
                 ->with('user')
                 ->get();
 
-        // ===== LAST.FM DATA =====
-        // Period always comes from the profile owner's saved preference,
-        // never a visitor's query string — see fetchLastFmData().
-        $lastfmData = $this->fetchLastFmData($user);
+        // Your own profile opens over your desktop, which loads these widgets
+        // itself (cache-first), so don't block this page on Last.fm.
+        $isSelf = auth()->id() === $user->id;
+        $desktop = $isSelf ? $desktopData->for(Auth::user()) : null;
 
-        $user->lastfm_data = $lastfmData;
+        if (! $isSelf) {
+            $user->lastfm_data = $this->fetchLastFmData($user);
+        }
 
         // Only needed if you're viewing your own profile via /profile/{you}
         // rather than /profile — same idea as index() above.
@@ -223,7 +226,7 @@ class ProfileController extends Controller
         $friends = User::whereIn('id', array_unique(array_merge($authSentIds, $authReceivedIds)))
             ->get(['id', 'name']);
         
-        return view('profile', compact('user', 'feedPosts', 'availableFriends', 'friends'));
+        return view('profile', compact('user', 'feedPosts', 'availableFriends', 'friends', 'desktop'));
     }
 
     /**

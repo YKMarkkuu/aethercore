@@ -96,7 +96,7 @@
                 </div>
                 <div>
                     <div class="settings-username">{{ $user->display_name }}</div>
-                    <a href="{{ route('profile.index') }}" class="settings-edit-link">Edit Profile</a>
+                    <a href="{{ route('profile.show', $user) }}" class="settings-edit-link">Edit Profile</a>
                 </div>
             </div>
 

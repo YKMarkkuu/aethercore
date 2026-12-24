@@ -1,7 +1,7 @@
 {{-- $mySpaces comes from the 'partials.start-menu' view composer. --}}
 @php $startUser = Auth::user(); @endphp
 <nav class="start-menu hidden" id="startMenu" data-popup aria-label="Start menu">
-    <a href="{{ route('profile.index') }}" class="start-header">
+    <a href="{{ route('profile.show', $startUser) }}" class="start-header">
         <div class="start-avatar">
             @if($startUser->getAvatarUrl())
                 <img src="{{ $startUser->getAvatarUrl() }}" alt="">
@@ -21,6 +21,7 @@
 
     <div class="start-list">
         <a href="{{ route('profile.index') }}" class="start-item">@include('partials.icon', ['type' => 'desktop', 'size' => 16]) Home</a>
+        <a href="{{ route('profile.show', $startUser) }}" class="start-item">@include('partials.icon', ['type' => 'person', 'size' => 16]) My Profile</a>
         <a href="{{ route('feed') }}" class="start-item">@include('partials.icon', ['type' => 'feed', 'size' => 16]) Feed</a>
         <a href="{{ route('conversations.index') }}" class="start-item">@include('partials.icon', ['type' => 'chat', 'size' => 16]) Messages</a>
         <a href="{{ route('friends.index') }}" class="start-item">@include('partials.icon', ['type' => 'users', 'size' => 16]) Friends</a>

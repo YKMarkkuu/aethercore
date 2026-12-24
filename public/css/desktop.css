@@ -428,27 +428,61 @@ html.win-maximized .win-btn [data-icon-maximize] { display: none; }
 }
 
 /* ===== PHASE 2 DESKTOP GRID ===== */
-.desktop-grid {
-    display: grid;
-    grid-template-columns: repeat(24, minmax(0, 1fr));
-    grid-template-rows: repeat(14, minmax(50px, 1fr));
-    gap: 0;
-    width: 100%;
-    min-height: calc(14 * 50px);
+[data-desktop-root] {
+    position: relative;
+    isolation: isolate; /* widget z-indexes stay below windows */
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
     overflow: auto;
 }
-.desktop-grid > [style*="--desktop-x"],
-.desktop-grid > [style*="--desktop-y"] {
-    grid-column: calc(var(--desktop-x, 0) + 1) / span var(--desktop-w, 1);
-    grid-row: calc(var(--desktop-y, 0) + 1) / span var(--desktop-h, 1);
+.desktop-grid {
+    display: block;
+    padding: 8px;
 }
-.desktop-grid > .desktop-icon {
-    grid-column: calc(var(--desktop-x, 0) + 1) / span 2;
-    grid-row: calc(var(--desktop-y, 0) + 1) / span 2;
+.desktop-list-view {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 640px;
+    margin: 0 auto;
 }
-.desktop-grid > .desktop-widget-frame {
-    grid-column: calc(var(--desktop-x, 0) + 1) / span var(--desktop-w, 1);
-    grid-row: calc(var(--desktop-y, 0) + 1) / span var(--desktop-h, 1);
+.desktop-list-view ol { list-style: none; }
+.desktop-list-icons > li { width: 80px; }
+
+@media (min-width: 901px) {
+    [data-desktop-view="desktop"] .desktop-grid {
+        display: grid;
+        grid-template-columns: repeat(24, minmax(0, 1fr));
+        grid-template-rows: repeat(14, minmax(50px, 1fr));
+        min-height: 100%;
+        padding: 0;
+    }
+    /* One DOM for both views: drop the list wrappers so items join the grid. */
+    [data-desktop-view="desktop"] .desktop-list-view,
+    [data-desktop-view="desktop"] .desktop-list-view section,
+    [data-desktop-view="desktop"] .desktop-list-view ol,
+    [data-desktop-view="desktop"] .desktop-list-view li {
+        display: contents;
+    }
+    [data-desktop-view="desktop"] .desktop-icon {
+        grid-column: calc(var(--desktop-x, 0) + 1) / span 2;
+        grid-row: calc(var(--desktop-y, 0) + 1) / span 2;
+    }
+    [data-desktop-view="desktop"] .desktop-widget-frame {
+        grid-column: calc(var(--desktop-x, 0) + 1) / span var(--desktop-w, 1);
+        grid-row: calc(var(--desktop-y, 0) + 1) / span var(--desktop-h, 1);
+    }
+
+    /* Your own profile window sits over the desktop, clear of the icons. */
+    [data-desktop-root] ~ .win {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        bottom: 16px;
+        left: 17%;
+    }
+    html.win-maximized [data-desktop-root] ~ .win { inset: 0; }
 }
 
 /* ===== DESKTOP ICONS ===== */
@@ -624,94 +658,80 @@ html.win-maximized .win-btn [data-icon-maximize] { display: none; }
 
 /* ===== DESKTOP / LIST VIEW TOGGLE ===== */
 .desktop-view-toggle {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 20;
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    padding: 3px;
+    gap: 4px;
+    padding: 4px 8px;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
     border: 1px solid var(--border-default);
     border-radius: 4px;
     background: var(--surface-secondary);
     box-shadow: inset 0 1px 0 var(--bevel-hi);
 }
-.desktop-view-toggle button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 30px;
-    height: 28px;
-    padding: 0 6px;
-    border: 1px solid transparent;
-    border-radius: 3px;
-    background: transparent;
-    color: var(--text-primary);
-    font: inherit;
-    cursor: pointer;
-}
-.desktop-view-toggle button:hover,
-.desktop-view-toggle button:focus-visible {
+.desktop-view-toggle:hover,
+.desktop-view-toggle:focus-visible {
     background: var(--surface-hover);
     border-color: var(--border-default);
 }
-.desktop-view-toggle button:focus-visible {
+.desktop-view-toggle:focus-visible {
     outline: 2px dotted var(--accent-dark);
     outline-offset: 1px;
 }
-.desktop-view-toggle button[aria-pressed="true"] {
+.desktop-view-toggle[aria-pressed="true"] {
     background: var(--accent);
     border-color: var(--accent-dark);
     color: var(--text-on-accent);
     box-shadow: inset 0 1px 0 var(--bevel-hi);
 }
 
-/* ===== MOBILE / NARROW DESKTOP LIST VIEW ===== */
+/* ===== SPACE ICON IMAGE / LETTER ===== */
+.desktop-icon-image,
+.desktop-icon-letter {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 3px;
+}
+.desktop-icon-image { object-fit: cover; }
+.desktop-icon-letter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: var(--text-on-accent);
+    font-weight: 700;
+}
+
+/* The widget frame replaces each partial's own panel header and border. */
+.desktop-widget-body .xp-panel-header { display: none; }
+.desktop-widget-body .xp-panel {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+.desktop-widget-empty {
+    padding: 8px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+.desktop-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+}
+.desktop-skeleton span {
+    height: 40px;
+    background: var(--surface-sunken);
+}
+
 @media (max-width: 900px) {
-    .desktop-grid {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        min-height: 0;
-        padding: 8px;
-        overflow-y: auto;
-    }
-    .desktop-grid > .desktop-icon {
-        flex: 0 0 auto;
-        align-self: flex-start;
-        width: 72px;
-        min-height: 64px;
-    }
-    .desktop-grid > .desktop-widget-frame {
-        flex: 0 0 auto;
-        width: 100%;
-        min-height: 200px;
-        margin: 0;
-    }
-    .desktop-list-view {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        width: 100%;
-        padding: 8px;
-        overflow-y: auto;
-    }
-    .desktop-list-view > .desktop-icon,
-    .desktop-list-view > .desktop-widget-frame {
-        width: 100%;
-    }
-    .desktop-list-view > .desktop-icon {
-        flex-direction: row;
-        justify-content: flex-start;
-        gap: 8px;
-        min-height: 48px;
-        border: 1px solid var(--border-default);
-        background: var(--surface-primary);
-        color: var(--text-primary);
-        text-align: left;
-    }
-    .desktop-list-view > .desktop-icon .desktop-icon-plate {
-        margin-top: 0;
-    }
-    .desktop-list-view > .desktop-widget-frame {
-        min-height: 200px;
-        margin: 0;
-    }
+    .desktop-view-toggle { display: none; }
 }

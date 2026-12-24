@@ -1,4 +1,4 @@
-<div class="desktop-top-friends-list" id="topFriendsList">
+<div class="desktop-top-friends-list" id="{{ $listId ?? 'topFriendsList' }}">
     @foreach($friendUsers as $index => $friend)
         <div class="desktop-top-friend" data-friend-id="{{ $friend->id }}">
                 <span class="desktop-top-friend-rank">#{{ $index + 1 }}</span>
@@ -25,4 +25,4 @@
         </div>
     @endforeach
 </div>
-<span class="desktop-top-friends-empty" id="topFriendsEmpty" style="{{ $friendUsers->count() ? 'display: none;' : '' }}">No top friends set yet</span>
+<span class="desktop-top-friends-empty" id="{{ $emptyId ?? 'topFriendsEmpty' }}" style="{{ $friendUsers->count() ? 'display: none;' : '' }}">No top friends set yet</span>

@@ -20,7 +20,7 @@ class DesktopShellTest extends TestCase
     {
         $user = User::factory()->create();
 
-        foreach (['feed', 'friends.index', 'conversations.index', 'spaces', 'settings.index', 'music', 'profile.index'] as $name) {
+        foreach (['feed', 'friends.index', 'conversations.index', 'spaces', 'settings.index', 'music'] as $name) {
             $this->actingAs($user)->get(route($name))
                 ->assertOk()
                 ->assertSee('id="appWindow"', false)
@@ -29,6 +29,36 @@ class DesktopShellTest extends TestCase
                 ->assertDontSee('class="sidebar"', false)
                 ->assertDontSee('class="right-sidebar"', false);
         }
+    }
+
+    public function test_profile_index_renders_the_desktop_without_a_window(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('profile.index'))
+            ->assertOk()
+            ->assertSee('class="desktop-grid"', false)
+            ->assertSee('data-desktop-view-toggle', false)
+            ->assertSee('class="desktop-list-view"', false)
+            ->assertSee('id="taskbar"', false)
+            ->assertSee('id="startMenu"', false)
+            ->assertDontSee('id="appWindow"', false);
+    }
+
+    public function test_only_your_own_profile_window_has_the_desktop_behind_it(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+
+        $this->actingAs($user)->get(route('profile.show', $user))
+            ->assertOk()
+            ->assertSee('data-desktop-root', false)
+            ->assertSee('id="appWindow"', false);
+
+        $this->actingAs($user)->get(route('profile.show', $other))
+            ->assertOk()
+            ->assertDontSee('data-desktop-root', false)
+            ->assertSee('id="appWindow"', false);
     }
 
     public function test_desktop_home_has_no_close_or_minimize_button(): void
