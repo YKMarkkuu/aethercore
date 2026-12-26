@@ -21,6 +21,9 @@
 
     <div class="start-list">
         <a href="{{ route('profile.index') }}" class="start-item">@include('partials.icon', ['type' => 'desktop', 'size' => 16]) Home</a>
+        @if(request()->routeIs('profile.index'))
+            <button type="button" class="start-item" data-desktop-customize-open>@include('partials.icon', ['type' => 'gear', 'size' => 16]) Customize</button>
+        @endif
         <a href="{{ route('profile.show', $startUser) }}" class="start-item">@include('partials.icon', ['type' => 'person', 'size' => 16]) My Profile</a>
         <a href="{{ route('feed') }}" class="start-item">@include('partials.icon', ['type' => 'feed', 'size' => 16]) Feed</a>
         <a href="{{ route('conversations.index') }}" class="start-item">@include('partials.icon', ['type' => 'chat', 'size' => 16]) Messages</a>

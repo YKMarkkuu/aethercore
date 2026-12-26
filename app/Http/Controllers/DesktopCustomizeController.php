@@ -39,13 +39,19 @@ class DesktopCustomizeController extends Controller
             : $validator->validate($layout, $allowedIconKeys);
         $validatedWallpaper = $validator->validateWallpaper($wallpaper, $user->id);
 
-        $user->profile()->firstOrFail()->update([
+        $profileChanges = [
             'desktop_layout' => $validatedLayout,
             'desktop_layout_version' => $validatedLayout === null ? null : DesktopRegistry::LAYOUT_VERSION,
-            'wallpaper_type' => $validatedWallpaper['type'],
-            'wallpaper_value' => $validatedWallpaper['value'],
-            'wallpaper_mode' => $validatedWallpaper['mode'],
-        ]);
+        ];
+        if ($request->exists('wallpaper')) {
+            $profileChanges += [
+                'wallpaper_type' => $validatedWallpaper['type'],
+                'wallpaper_value' => $validatedWallpaper['value'],
+                'wallpaper_mode' => $validatedWallpaper['mode'],
+            ];
+        }
+
+        $user->profile()->firstOrFail()->update($profileChanges);
 
         return response()->json(['ok' => true]);
     }

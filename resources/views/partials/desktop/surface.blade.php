@@ -1,10 +1,112 @@
 {{-- Expects $icons and $widgets from App\Services\DesktopData. --}}
-<div data-desktop-root data-desktop-view="desktop">
+@php
+    $desktopEditorLayout = [
+        'widgets' => array_map(
+            fn (array $widget) => array_intersect_key($widget, array_flip(['id', 'type', 'view', 'x', 'y', 'w', 'h'])),
+            $widgets
+        ),
+        'icons' => array_map(
+            fn (array $icon) => ['key' => $icon['key'], 'x' => $icon['x'], 'y' => $icon['y']],
+            $icons
+        ),
+        'hidden_icons' => $hidden_icons ?? [],
+    ];
+    $canCustomizeDesktop = request()->routeIs('profile.index');
+@endphp
+<div data-desktop-root data-desktop-view="desktop"
+     data-desktop-can-customize="{{ $canCustomizeDesktop ? 'true' : 'false' }}"
+     data-desktop-layout='@json($desktopEditorLayout, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG)'
+     data-desktop-columns="{{ \App\Services\DesktopRegistry::GRID['columns'] }}"
+     data-desktop-rows="{{ \App\Services\DesktopRegistry::GRID['rows'] }}"
+     data-desktop-icon-width="{{ \App\Services\DesktopRegistry::ICON_SIZE['w'] }}"
+     data-desktop-icon-height="{{ \App\Services\DesktopRegistry::ICON_SIZE['h'] }}"
+     data-desktop-save-url="{{ route('profile.desktop.update') }}">
     @include('partials.desktop.view-toggle')
 
     <div class="desktop-grid">
         @include('partials.desktop.list-view', ['icons' => $icons, 'widgets' => $widgets])
+        <div class="desktop-drag-ghost hidden" data-desktop-drag-ghost aria-hidden="true"></div>
     </div>
+
+    @foreach($available_icons ?? $icons as $icon)
+        <template data-desktop-icon-template="{{ $icon['key'] }}">
+            @include('partials.desktop.icon', ['icon' => $icon])
+        </template>
+    @endforeach
+
+    @if($canCustomizeDesktop)
+        <aside class="win desktop-customize-panel hidden" id="desktopCustomizePanel"
+               data-desktop-customize-panel aria-labelledby="desktopCustomizeTitle" aria-hidden="true">
+            <header class="win-titlebar">
+                <div class="win-title">
+                    @include('partials.icon', ['type' => 'gear', 'size' => 14])
+                    <span id="desktopCustomizeTitle">Customize Desktop</span>
+                </div>
+                <button type="button" class="win-btn" data-desktop-customize-close aria-label="Close Customize panel">×</button>
+            </header>
+            <div class="desktop-customize-body">
+                <div class="desktop-customize-tabs" role="tablist" aria-label="Customize options">
+                    <button type="button" role="tab" class="desktop-customize-tab is-active"
+                            id="desktopWidgetsTab" aria-controls="desktopWidgetsPanel" aria-selected="true"
+                            data-customize-tab="widgets">Widgets</button>
+                    <button type="button" role="tab" class="desktop-customize-tab"
+                            id="desktopIconsTab" aria-controls="desktopIconsPanel" aria-selected="false"
+                            data-customize-tab="icons">Icons</button>
+                </div>
+                <section class="desktop-customize-list" id="desktopWidgetsPanel" role="tabpanel"
+                         aria-labelledby="desktopWidgetsTab" data-customize-content="widgets">
+                    @foreach(\App\Services\DesktopRegistry::WIDGETS as $type => $definition)
+                        @php
+                            $view = $definition['views'][$definition['default_view']];
+                            $size = $view['sizes'][$view['default_size']];
+                        @endphp
+                        <button type="button" class="desktop-customize-item"
+                                data-customize-widget="{{ $type }}"
+                                data-widget-title="{{ $definition['title'] }}"
+                                data-widget-view="{{ $definition['default_view'] }}"
+                                data-widget-width="{{ $size['w'] }}"
+                                data-widget-height="{{ $size['h'] }}"
+                                data-widget-icon="{{ $definition['icon'] }}"
+                                aria-pressed="false">
+                            <span class="desktop-customize-item-icon" data-customize-widget-icon>
+                                @include('partials.icon', ['type' => $definition['icon'], 'size' => 16])
+                            </span>
+                            <span>{{ $definition['title'] }}</span>
+                            <span class="desktop-customize-item-action" data-widget-action-label>Add</span>
+                        </button>
+                    @endforeach
+                </section>
+                <section class="desktop-customize-list hidden" id="desktopIconsPanel" role="tabpanel"
+                         aria-labelledby="desktopIconsTab" data-customize-content="icons">
+                    @foreach($available_icons ?? $icons as $icon)
+                        <button type="button" class="desktop-customize-item"
+                                data-customize-icon="{{ $icon['key'] }}"
+                                data-default-x="{{ $icon['x'] }}"
+                                data-default-y="{{ $icon['y'] }}"
+                                aria-pressed="false">
+                            <span class="desktop-customize-item-icon">
+                                @if (! empty($icon['image']))
+                                    <img class="desktop-icon-image" src="{{ $icon['image'] }}" alt="">
+                                @elseif (str_starts_with($icon['key'], 'space:'))
+                                    <span class="desktop-icon-letter" aria-hidden="true">{{ mb_strtoupper(mb_substr($icon['label'], 0, 1)) }}</span>
+                                @else
+                                    @include('partials.icon', ['type' => $icon['icon'], 'size' => 16])
+                                @endif
+                            </span>
+                            <span>{{ $icon['label'] }}</span>
+                            <span class="desktop-customize-item-action" data-icon-action-label>Show</span>
+                        </button>
+                    @endforeach
+                </section>
+                <div class="desktop-customize-status" data-desktop-customize-status role="status" aria-live="polite"></div>
+                <footer class="desktop-customize-actions">
+                    <button type="button" class="settings-btn settings-btn-danger" data-desktop-save>Done</button>
+                    <button type="button" class="settings-btn" data-desktop-cancel>Cancel</button>
+                    <button type="button" class="settings-btn" data-desktop-reset>Reset to default</button>
+                </footer>
+            </div>
+        </aside>
+    @endif
 </div>
 
 @include('partials.desktop.view-toggle-script')
@@ -16,4 +118,7 @@
         window.PresenceFriends.init('desktopFriendsList', { reorder: false, intervalMs: 20000 });
     });
 </script>
+@if($canCustomizeDesktop)
+<script src="{{ asset('js/desktop-edit.js') }}"></script>
+@endif
 @endpush

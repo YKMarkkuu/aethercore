@@ -31,6 +31,7 @@ class DesktopData
     {
         $user->loadMissing('profile');
         $profile = $user->profile;
+        $availableIcons = $this->availableIcons($user);
         $layout = $profile->desktop_layout;
         $hasSavedLayout = is_array($layout) && $layout !== [];
         $layout = $hasSavedLayout
@@ -46,7 +47,8 @@ class DesktopData
                 fn (array $item) => $this->widgetData($item, $user),
                 $layout['widgets']
             ),
-            'icons' => $this->icons($user, $layout['icons'], $layout['hidden_icons']),
+            'icons' => $this->icons($availableIcons, $layout['icons'], $layout['hidden_icons']),
+            'available_icons' => array_values($availableIcons),
             'hidden_icons' => $layout['hidden_icons'],
             'wallpaper' => [
                 'type' => $profile->wallpaper_type,
@@ -113,42 +115,21 @@ class DesktopData
         return collect($ids)->map(fn ($id) => $users->get($id))->filter()->values();
     }
 
-    private function icons(User $user, ?array $savedIcons, array $hiddenIcons): array
+    private function icons(array $available, ?array $savedIcons, array $hiddenIcons): array
     {
-        $counts = [
-            'unread_dms'       => $user->getUnreadMessagesCount(),
-            'pending_requests' => $user->friendRequests()->count(),
-        ];
-
-        $available = [];
-        foreach (DesktopRegistry::FEATURE_ICONS as $key => $icon) {
-            $available[$key] = [
-                'key'   => $key,
-                'label' => $icon['label'],
-                'icon'  => $icon['icon'],
-                'url'   => route($icon['route']),
-                'badge' => $icon['badge'] ? $counts[$icon['badge']] : null,
-                'image' => null,
-            ];
-        }
-
-        $spaces = $user->spaces()->orderBy('name')->get();
-        foreach ($spaces as $space) {
-            $key = 'space:' . $space->id;
-            $available[$key] = [
-                'key'   => $key,
-                'label' => $space->name,
-                'icon'  => 'home',
-                'url'   => route('spaces.show', $space),
-                'badge' => null,
-                'image' => $space->getIconUrl(),
-            ];
-        }
-
         if ($savedIcons === null) {
             $savedIcons = [];
-            foreach (array_slice(array_keys($available), 0, count(DesktopRegistry::FEATURE_ICONS) + DesktopRegistry::MAX_SPACE_ICONS) as $index => $key) {
-                $savedIcons[] = ['key' => $key] + DesktopRegistry::iconSlot($index);
+            $defaultKeys = array_slice(
+                array_keys($available),
+                0,
+                count(DesktopRegistry::FEATURE_ICONS) + DesktopRegistry::MAX_SPACE_ICONS
+            );
+            foreach ($defaultKeys as $key) {
+                $savedIcons[] = [
+                    'key' => $key,
+                    'x' => $available[$key]['x'],
+                    'y' => $available[$key]['y'],
+                ];
             }
         }
 
@@ -164,6 +145,46 @@ class DesktopData
                 'x' => $savedIcon['x'],
                 'y' => $savedIcon['y'],
             ]);
+        }
+
+        return $icons;
+    }
+
+    /** @return array<string, array<string, mixed>> */
+    private function availableIcons(User $user): array
+    {
+        $counts = [
+            'unread_dms'       => $user->getUnreadMessagesCount(),
+            'pending_requests' => $user->friendRequests()->count(),
+        ];
+
+        $icons = [];
+        foreach (DesktopRegistry::FEATURE_ICONS as $key => $icon) {
+            $icons[$key] = [
+                'key'   => $key,
+                'label' => $icon['label'],
+                'icon'  => $icon['icon'],
+                'url'   => route($icon['route']),
+                'badge' => $icon['badge'] ? $counts[$icon['badge']] : null,
+                'image' => null,
+            ];
+        }
+
+        $spaces = $user->spaces()->orderBy('name')->get();
+        foreach ($spaces as $space) {
+            $key = 'space:' . $space->id;
+            $icons[$key] = [
+                'key'   => $key,
+                'label' => $space->name,
+                'icon'  => 'home',
+                'url'   => route('spaces.show', $space),
+                'badge' => null,
+                'image' => $space->getIconUrl(),
+            ];
+        }
+
+        foreach (array_keys($icons) as $index => $key) {
+            $icons[$key] += DesktopRegistry::iconSlot($index);
         }
 
         return $icons;
