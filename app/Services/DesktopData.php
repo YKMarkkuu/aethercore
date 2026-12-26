@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Http\Controllers\ProfileController;
 use App\Models\User;
 
-/** Desktop icons and widgets for one user. Used by /profile and your own /profile/{id}. */
+/** Desktop icons and widgets for one user. Used by the owner's /profile home. */
 class DesktopData
 {
     /** Cache-only reads (7 day copy): first paint never calls Last.fm. */

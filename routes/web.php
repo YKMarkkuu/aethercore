@@ -65,7 +65,7 @@ Route::middleware(['auth'])->group(function () {
         return redirect()->route('profile.index');
     })->name('profile.edit');
 
-    Route::get('/profile', [DesktopController::class, 'index'])->name('profile.index');
+    Route::get('/profile', [ProfileController::class, 'home'])->name('profile.index');
     Route::get('/desktop/widget/{type}', [DesktopController::class, 'widget'])->name('desktop.widget');
     Route::patch('/profile/desktop', [DesktopCustomizeController::class, 'update'])
         ->middleware('throttle:30,1')

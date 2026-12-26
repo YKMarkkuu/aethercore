@@ -16,10 +16,11 @@
     ];
     $windowIcon = $windowIcons[$routeName] ?? 'desktop';
     // Inline @section('title', ...) values are already escaped, so output raw.
-    $windowTitle = trim($__env->yieldContent('title', 'AetherCore'));
-    // /profile is the desktop home from phase 2 on; until then it is a
-    // normal window that cannot be closed or minimized.
-    $isDesktopHome = $routeName === 'profile.index';
+    $windowTitle = $routeName === 'profile.index'
+        ? 'Profile'
+        : trim($__env->yieldContent('title', 'AetherCore'));
+    // The owner's explicitly closed profile window leaves a pure desktop home.
+    $isDesktopOnly = $routeName === 'profile.index' && request()->query('window') === 'closed';
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -46,7 +47,7 @@
     <div class="desktop-shell" id="desktopShell">
         <div class="desktop-surface">
             @yield('desktop')
-            @unless($isDesktopHome)
+            @unless($isDesktopOnly)
                 @include('partials.window-frame')
             @endunless
         </div>

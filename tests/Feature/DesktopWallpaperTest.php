@@ -38,6 +38,12 @@ class DesktopWallpaperTest extends TestCase
         ])->assertOk();
 
         $this->assertSame($wallpaper, app(DesktopData::class)->for($user->fresh())['wallpaper']);
+
+        $this->actingAs($user)->get(route('profile.index'))
+            ->assertOk()
+            ->assertSee('data-wallpaper-type="upload"', false)
+            ->assertSee('data-wallpaper-value="' . $path . '"', false)
+            ->assertSee("background-image: url('/storage/{$path}')", false);
     }
 
     public function test_svg_wallpaper_upload_is_rejected(): void

@@ -158,10 +158,26 @@ class ProfileController extends Controller
         return response()->json($payload);
     }
 
-    /**
-     * Display any user's profile by ID.
-     */
-    public function show(User $user, DesktopData $desktopData)
+    /** Render the authenticated user's profile over their desktop. */
+    public function home(DesktopData $desktopData): View
+    {
+        $user = Auth::user();
+        abort_unless($user instanceof User, 401);
+
+        return $this->profilePage($user, $desktopData);
+    }
+
+    /** Display another user's profile; the owner's legacy URL redirects home. */
+    public function show(User $user, DesktopData $desktopData): View|RedirectResponse
+    {
+        if (Auth::id() === $user->id) {
+            return Redirect::route('profile.index');
+        }
+
+        return $this->profilePage($user, $desktopData);
+    }
+
+    private function profilePage(User $user, DesktopData $desktopData): View
     {
         // Also loads what partials.post-card needs for the Posts panel
         // below (likes/comments/repost data) — without this it silently
@@ -197,14 +213,13 @@ class ProfileController extends Controller
         // Your own profile opens over your desktop, which loads these widgets
         // itself (cache-first), so don't block this page on Last.fm.
         $isSelf = auth()->id() === $user->id;
-        $desktop = $isSelf ? $desktopData->for(Auth::user()) : null;
+        $desktop = $isSelf ? $desktopData->for($user) : null;
 
         if (! $isSelf) {
             $user->lastfm_data = $this->fetchLastFmData($user);
         }
 
-        // Only needed if you're viewing your own profile via /profile/{you}
-        // rather than /profile — same idea as index() above.
+        // The owner edits their own profile details; visitors only see the profile.
         $availableFriends = auth()->id() === $user->id
             ? User::whereIn('id', $friendIds)->get(['id', 'name'])
             : collect();

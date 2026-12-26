@@ -31,29 +31,49 @@ class DesktopShellTest extends TestCase
         }
     }
 
-    public function test_profile_index_renders_the_desktop_without_a_window(): void
+    public function test_profile_index_renders_the_desktop_with_the_profile_window_open(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)->get(route('profile.index'))
             ->assertOk()
+            ->assertSee('data-desktop-root', false)
             ->assertSee('class="desktop-grid"', false)
             ->assertSee('data-desktop-view-toggle', false)
             ->assertSee('class="desktop-list-view"', false)
+            ->assertSee('id="appWindow"', false)
+            ->assertSee('data-window-title="Profile"', false)
+            ->assertSee('data-win-action="close"', false)
+            ->assertSee('data-win-action="minimize"', false)
+            ->assertSee('data-desktop-customize-open', false)
             ->assertSee('id="taskbar"', false)
             ->assertSee('id="startMenu"', false)
-            ->assertDontSee('id="appWindow"', false);
+            ->assertSee('data-desktop-can-customize="true"', false);
     }
 
-    public function test_only_your_own_profile_window_has_the_desktop_behind_it(): void
+    public function test_closed_profile_home_renders_the_desktop_without_a_window(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('profile.index', ['window' => 'closed']))
+            ->assertOk()
+            ->assertSee('data-desktop-root', false)
+            ->assertDontSee('id="appWindow"', false)
+            ->assertSee('data-desktop-customize-open', false);
+    }
+
+    public function test_own_profile_id_redirects_to_profile_home(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('profile.show', $user))
+            ->assertRedirect(route('profile.index'));
+    }
+
+    public function test_visiting_another_users_profile_does_not_render_the_desktop(): void
     {
         $user = User::factory()->create();
         $other = User::factory()->create();
-
-        $this->actingAs($user)->get(route('profile.show', $user))
-            ->assertOk()
-            ->assertSee('data-desktop-root', false)
-            ->assertSee('id="appWindow"', false);
 
         $this->actingAs($user)->get(route('profile.show', $other))
             ->assertOk()
@@ -61,17 +81,32 @@ class DesktopShellTest extends TestCase
             ->assertSee('id="appWindow"', false);
     }
 
-    public function test_desktop_home_has_no_close_or_minimize_button(): void
+    public function test_start_menu_profile_links_open_profile_home(): void
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->get(route('profile.index'))
-            ->assertDontSee('data-win-action="close"', false)
-            ->assertDontSee('data-win-action="minimize"', false);
+        $response = $this->actingAs($user)->get(route('profile.index'))->assertOk();
+        $html = $response->getContent();
+        $home = preg_quote(route('profile.index'), '#');
 
-        $this->actingAs($user)->get(route('feed'))
-            ->assertSee('data-win-action="close"', false)
-            ->assertSee('data-win-action="minimize"', false);
+        $this->assertStringContainsString('href="' . route('profile.index') . '" class="start-header"', $html);
+        $this->assertMatchesRegularExpression(
+            '#<a href="' . $home . '" class="start-item">.*?My Profile</a>#s',
+            $html
+        );
+        $this->assertStringNotContainsString('href="' . route('profile.show', $user) . '" class="start-header"', $html);
+    }
+
+    public function test_customize_entry_is_only_rendered_on_the_owners_desktop(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+
+        $this->actingAs($user)->get(route('profile.index'))
+            ->assertSee('data-desktop-customize-open', false);
+
+        $this->actingAs($user)->get(route('profile.show', $other))
+            ->assertDontSee('data-desktop-customize-open', false);
     }
 
     public function test_admin_entry_only_appears_for_admins(): void

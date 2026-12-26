@@ -22,7 +22,7 @@
         && is_string($wallpaperValue)
         && preg_match('#\Awallpapers/[0-9]+/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp|gif)\z#', $wallpaperValue)
         && \Illuminate\Support\Facades\Storage::disk('public')->exists($wallpaperValue)
-            ? \Illuminate\Support\Facades\Storage::disk('public')->url($wallpaperValue)
+            ? '/storage/' . $wallpaperValue
             : null;
 @endphp
 <div data-desktop-root data-desktop-view="desktop"
@@ -34,7 +34,6 @@
      data-desktop-icon-width="{{ \App\Services\DesktopRegistry::ICON_SIZE['w'] }}"
      data-desktop-icon-height="{{ \App\Services\DesktopRegistry::ICON_SIZE['h'] }}"
      data-desktop-save-url="{{ route('profile.desktop.update') }}"
-     data-desktop-storage-base="{{ asset('storage') }}"
      data-desktop-wallpaper-available="{{ $wallpaperImage ? 'true' : 'false' }}">
     <div class="desktop-wallpaper"
          data-desktop-wallpaper
@@ -43,8 +42,6 @@
          data-wallpaper-mode="{{ $wallpaperMode }}"
          @if($wallpaperImage) style="background-image: url('{{ $wallpaperImage }}')" @endif
          aria-hidden="true"></div>
-    @include('partials.desktop.view-toggle')
-
     <div class="desktop-grid">
         @include('partials.desktop.list-view', ['icons' => $icons, 'widgets' => $widgets])
         <div class="desktop-drag-ghost hidden" data-desktop-drag-ghost aria-hidden="true"></div>
@@ -227,6 +224,7 @@
         </aside>
     @endif
 </div>
+@include('partials.desktop.view-toggle')
 
 @if($showImageAdjust)
     @include('partials.image-adjust-modal')

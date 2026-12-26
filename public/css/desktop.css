@@ -438,14 +438,18 @@ html.win-maximized .win-btn [data-icon-maximize] { display: none; }
 }
 .desktop-wallpaper {
     position: absolute;
-    z-index: -1;
+    z-index: 0;
     inset: 0;
-    background-color: var(--surface-secondary);
-    background-image: linear-gradient(135deg, var(--surface-primary), var(--surface-secondary));
+    background-color: transparent;
+    background-image: none;
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
     pointer-events: none;
+}
+.desktop-wallpaper[data-wallpaper-type="default"] {
+    background-color: transparent;
+    background-image: none;
 }
 :is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="preset"][data-wallpaper-value="dusk-hills"] {
     background-color: #4c526c;
@@ -532,6 +536,8 @@ html.win-maximized .win-btn [data-icon-maximize] { display: none; }
     background-size: auto;
 }
 .desktop-grid {
+    position: relative;
+    z-index: 1;
     display: block;
     padding: 8px;
 }
@@ -755,7 +761,8 @@ html.win-maximized .win-btn [data-icon-maximize] { display: none; }
 .desktop-view-toggle {
     position: absolute;
     top: 8px;
-    right: 8px;
+    left: 8px;
+    right: auto;
     z-index: 20;
     display: inline-flex;
     align-items: center;
@@ -868,7 +875,7 @@ html.win-maximized .win-btn [data-icon-maximize] { display: none; }
 [data-desktop-root][data-desktop-edit="true"] .desktop-widget-frame {
     margin: 0;
 }
-[data-desktop-root][data-desktop-edit="true"] .desktop-view-toggle {
+[data-desktop-root][data-desktop-edit="true"] ~ .desktop-view-toggle {
     display: none;
 }
 .desktop-item-handle {

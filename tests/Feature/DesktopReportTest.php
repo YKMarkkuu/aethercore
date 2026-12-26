@@ -57,7 +57,7 @@ class DesktopReportTest extends TestCase
             ->assertOk()
             ->assertSee('Report Desktop')
             ->assertSee("openReportModal('desktop', {$target->profile->id})", false);
-        $this->get(route('profile.show', $reporter))
+        $this->get(route('profile.index'))
             ->assertOk()
             ->assertDontSee('Report Desktop');
     }

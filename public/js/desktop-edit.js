@@ -130,7 +130,7 @@
     function wallpaperUrl(path) {
         if (typeof path !== 'string'
             || !/^wallpapers\/\d+\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp|gif)$/.test(path)) return null;
-        var base = (root.dataset.desktopStorageBase || '/storage').replace(/\/+$/, '');
+        var base = '/storage';
         return base + '/' + path.split('/').map(encodeURIComponent).join('/');
     }
 

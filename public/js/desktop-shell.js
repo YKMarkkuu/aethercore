@@ -157,29 +157,23 @@
     var closeTpl = document.getElementById('taskCloseIcon');
     var currentPath = window.location.pathname;
     var homeUrl = win ? win.dataset.homeUrl : '/profile';
-    var homePath = pathFor(homeUrl);
-    var windows = loadWindows().filter(function (item) {
-        return pathFor(item.url) !== homePath;
-    });
-    if (windows.length !== memoryWindows.length) saveWindows(windows);
+    var closedHomeUrl = win ? win.dataset.homeClosedUrl : homeUrl + '?window=closed';
+    var windows = loadWindows();
 
     if (win) {
         var currentUrl = win.dataset.windowUrl;
         var currentTitle = win.dataset.windowTitle;
+        var existing = windows.filter(function (item) {
+            return pathFor(item.url) === currentPath;
+        })[0];
 
-        if (pathFor(currentUrl) !== homePath) {
-            var existing = windows.filter(function (item) {
-                return pathFor(item.url) === currentPath;
-            })[0];
-
-            if (existing) {
-                existing.url = currentUrl;
-                existing.title = currentTitle;
-            } else {
-                windows.push({ url: currentUrl, title: currentTitle });
-            }
-            saveWindows(windows);
+        if (existing) {
+            existing.url = currentUrl;
+            existing.title = currentTitle;
+        } else {
+            windows.push({ url: currentUrl, title: currentTitle });
         }
+        saveWindows(windows);
     }
 
     function removeWindow(targetUrl) {
@@ -192,10 +186,8 @@
 
     function closeCurrentWindow(event) {
         event.preventDefault();
-        if (win && pathFor(win.dataset.windowUrl) !== homePath) {
-            removeWindow(win.dataset.windowUrl);
-        }
-        window.location.href = homeUrl;
+        if (win) removeWindow(win.dataset.windowUrl);
+        window.location.href = closedHomeUrl;
     }
 
     if (strip) {
@@ -209,7 +201,7 @@
             button.className = 'task-btn';
             button.dataset.windowUrl = item.url;
             button.setAttribute('aria-label', item.title);
-            if (pathFor(item.url) === currentPath) {
+            if (win && pathFor(item.url) === currentPath) {
                 button.classList.add('is-active');
                 button.setAttribute('aria-current', 'page');
             }
@@ -227,10 +219,10 @@
             close.setAttribute('aria-label', 'Close ' + item.title);
             if (closeTpl) close.appendChild(closeTpl.content.cloneNode(true));
             close.addEventListener('click', function () {
-                var isCurrent = pathFor(item.url) === currentPath;
+                var isCurrent = !!win && pathFor(item.url) === currentPath;
                 removeWindow(item.url);
                 group.remove();
-                if (isCurrent) window.location.href = homeUrl;
+                if (isCurrent) window.location.href = closedHomeUrl;
             });
 
             group.appendChild(button);
@@ -264,7 +256,7 @@
     if (minBtn) {
         minBtn.addEventListener('click', function () {
             saveWindows(windows);
-            window.location.href = homeUrl;
+            window.location.href = closedHomeUrl;
         });
     }
 
