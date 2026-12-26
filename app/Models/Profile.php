@@ -28,6 +28,11 @@ class Profile extends Model
         'notify_friend_requests',
         'notify_messages',
         'notify_likes_comments',
+        'wallpaper_type',
+        'wallpaper_value',
+        'wallpaper_mode',
+        'desktop_layout',
+        'desktop_layout_version',
     ];
 
     protected $casts = [
@@ -40,6 +45,8 @@ class Profile extends Model
         'notify_friend_requests' => 'boolean',
         'notify_messages' => 'boolean',
         'notify_likes_comments' => 'boolean',
+        'desktop_layout' => 'array',
+        'desktop_layout_version' => 'integer',
     ];
 
     public function user()

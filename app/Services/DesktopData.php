@@ -30,13 +30,29 @@ class DesktopData
     public function for(User $user): array
     {
         $user->loadMissing('profile');
+        $profile = $user->profile;
+        $layout = $profile->desktop_layout;
+        $hasSavedLayout = is_array($layout) && $layout !== [];
+        $layout = $hasSavedLayout
+            ? $layout
+            : [
+                'widgets' => DesktopRegistry::defaultLayout(),
+                'icons' => null,
+                'hidden_icons' => [],
+            ];
 
         return [
             'widgets' => array_map(
                 fn (array $item) => $this->widgetData($item, $user),
-                DesktopRegistry::defaultLayout()
+                $layout['widgets']
             ),
-            'icons' => $this->icons($user),
+            'icons' => $this->icons($user, $layout['icons'], $layout['hidden_icons']),
+            'hidden_icons' => $layout['hidden_icons'],
+            'wallpaper' => [
+                'type' => $profile->wallpaper_type,
+                'value' => $profile->wallpaper_value,
+                'mode' => $profile->wallpaper_mode,
+            ],
         ];
     }
 
@@ -70,14 +86,14 @@ class DesktopData
             $data = [];
         }
 
-        return $item + [
+        return array_replace($item, [
             'title'    => $definition['title'],
             'icon'     => $definition['icon'],
             'partial'  => $definition['views'][$item['view']]['partial'],
             'data_var' => $definition['data_var'],
             'data'     => $data,
             'refresh'  => $deferred ? route('desktop.widget', $item['type']) : null,
-        ];
+        ]);
     }
 
     private function period(User $user): string
@@ -97,16 +113,16 @@ class DesktopData
         return collect($ids)->map(fn ($id) => $users->get($id))->filter()->values();
     }
 
-    private function icons(User $user): array
+    private function icons(User $user, ?array $savedIcons, array $hiddenIcons): array
     {
         $counts = [
             'unread_dms'       => $user->getUnreadMessagesCount(),
             'pending_requests' => $user->friendRequests()->count(),
         ];
 
-        $icons = [];
+        $available = [];
         foreach (DesktopRegistry::FEATURE_ICONS as $key => $icon) {
-            $icons[] = [
+            $available[$key] = [
                 'key'   => $key,
                 'label' => $icon['label'],
                 'icon'  => $icon['icon'],
@@ -116,10 +132,11 @@ class DesktopData
             ];
         }
 
-        $spaces = $user->spaces()->orderBy('name')->limit(DesktopRegistry::MAX_SPACE_ICONS)->get();
+        $spaces = $user->spaces()->orderBy('name')->get();
         foreach ($spaces as $space) {
-            $icons[] = [
-                'key'   => 'space:' . $space->id,
+            $key = 'space:' . $space->id;
+            $available[$key] = [
+                'key'   => $key,
                 'label' => $space->name,
                 'icon'  => 'home',
                 'url'   => route('spaces.show', $space),
@@ -128,8 +145,25 @@ class DesktopData
             ];
         }
 
-        foreach ($icons as $index => $icon) {
-            $icons[$index] += DesktopRegistry::iconSlot($index);
+        if ($savedIcons === null) {
+            $savedIcons = [];
+            foreach (array_slice(array_keys($available), 0, count(DesktopRegistry::FEATURE_ICONS) + DesktopRegistry::MAX_SPACE_ICONS) as $index => $key) {
+                $savedIcons[] = ['key' => $key] + DesktopRegistry::iconSlot($index);
+            }
+        }
+
+        $hidden = array_fill_keys($hiddenIcons, true);
+        $icons = [];
+        foreach ($savedIcons as $savedIcon) {
+            $key = $savedIcon['key'];
+            if (! isset($available[$key]) || isset($hidden[$key])) {
+                continue;
+            }
+
+            $icons[] = array_replace($available[$key], [
+                'x' => $savedIcon['x'],
+                'y' => $savedIcon['y'],
+            ]);
         }
 
         return $icons;

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DesktopController;
+use App\Http\Controllers\DesktopCustomizeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FriendController;
@@ -65,6 +66,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/profile', [DesktopController::class, 'index'])->name('profile.index');
     Route::get('/desktop/widget/{type}', [DesktopController::class, 'widget'])->name('desktop.widget');
+    Route::patch('/profile/desktop', [DesktopCustomizeController::class, 'update'])
+        ->middleware('throttle:30,1')
+        ->name('profile.desktop.update');
     Route::get('/profile/{user}/popover', [ProfileController::class, 'popover'])->name('profile.popover');
     Route::get('/users/{user}/popover', [ProfileController::class, 'popover'])->name('users.popover');
     Route::get('/profile/{user}', [ProfileController::class, 'show'])->name('profile.show');
