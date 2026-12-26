@@ -436,6 +436,101 @@ html.win-maximized .win-btn [data-icon-maximize] { display: none; }
     min-height: 0;
     overflow: auto;
 }
+.desktop-wallpaper {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-color: var(--surface-secondary);
+    background-image: linear-gradient(135deg, var(--surface-primary), var(--surface-secondary));
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    pointer-events: none;
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="preset"][data-wallpaper-value="dusk-hills"] {
+    background-color: #4c526c;
+    background-image:
+        radial-gradient(ellipse at 72% 38%, rgba(255, 219, 168, 0.75) 0 2%, transparent 2.5%),
+        linear-gradient(167deg, #263b5a 0 39%, #987a94 40% 58%, #d59b83 59% 62%, #51536c 63% 75%, #29384f 76%);
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="preset"][data-wallpaper-value="harbor"] {
+    background-color: #456a7b;
+    background-image:
+        radial-gradient(ellipse at 72% 37%, rgba(255, 224, 173, 0.85) 0 5%, transparent 5.5%),
+        linear-gradient(180deg, #66869a 0 46%, #d49c79 47% 52%, #567c86 53% 70%, #354f61 71% 100%);
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="preset"][data-wallpaper-value="night-sky"] {
+    background-color: #17283f;
+    background-image:
+        radial-gradient(circle at 18% 24%, rgba(255, 255, 225, 0.9) 0 1px, transparent 1.7px),
+        radial-gradient(circle at 72% 36%, rgba(255, 255, 225, 0.75) 0 1px, transparent 1.8px),
+        radial-gradient(ellipse at 50% 100%, #526986 0, #263c58 38%, #17283f 78%);
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="preset"][data-wallpaper-value="paper-desk"] {
+    background-color: #c7b58e;
+    background-image:
+        linear-gradient(90deg, transparent 0 96%, rgba(95, 75, 52, 0.12) 100%),
+        repeating-linear-gradient(0deg, rgba(255, 250, 224, 0.12) 0 1px, transparent 1px 5px),
+        linear-gradient(135deg, #d9c9a5, #ae9c77);
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="color"][data-wallpaper-value="blue"] {
+    background-color: var(--accent);
+    background-image: none;
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="color"][data-wallpaper-value="deep-blue"] {
+    background-color: var(--accent-dark);
+    background-image: none;
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="color"][data-wallpaper-value="cream"] {
+    background-color: var(--surface-primary);
+    background-image: none;
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="color"][data-wallpaper-value="grey"] {
+    background-color: var(--surface-secondary);
+    background-image: none;
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="pattern"][data-wallpaper-value="grid"] {
+    background-color: var(--surface-primary);
+    background-image:
+        linear-gradient(var(--border-default) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-default) 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="pattern"][data-wallpaper-value="dots"] {
+    background-color: var(--surface-primary);
+    background-image: radial-gradient(var(--accent-dark) 1.2px, transparent 1.7px);
+    background-size: 18px 18px;
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="pattern"][data-wallpaper-value="weave"] {
+    background-color: var(--surface-secondary);
+    background-image:
+        repeating-linear-gradient(0deg, transparent 0 5px, var(--border-default) 5px 6px),
+        repeating-linear-gradient(90deg, transparent 0 5px, var(--border-default) 5px 6px);
+    background-size: 12px 12px;
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="pattern"][data-wallpaper-value="stripes"] {
+    background-color: var(--surface-primary);
+    background-image: repeating-linear-gradient(135deg, var(--surface-primary) 0 10px, var(--surface-secondary) 10px 20px);
+    background-size: 28px 28px;
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="preset"][data-wallpaper-mode="fill"],
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="upload"][data-wallpaper-mode="fill"] {
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="preset"][data-wallpaper-mode="tile"],
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="upload"][data-wallpaper-mode="tile"] {
+    background-position: top left;
+    background-repeat: repeat;
+    background-size: auto;
+}
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="preset"][data-wallpaper-mode="center"],
+:is(.desktop-wallpaper, .desktop-wallpaper-swatch)[data-wallpaper-type="upload"][data-wallpaper-mode="center"] {
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: auto;
+}
 .desktop-grid {
     display: block;
     padding: 8px;
@@ -940,6 +1035,81 @@ html.win-maximized .win-btn [data-icon-maximize] { display: none; }
 }
 .desktop-customize-actions .settings-btn { font-size: 0.65rem; }
 .desktop-customize-actions button:disabled { cursor: wait; opacity: 0.6; }
+.desktop-wallpaper-section {
+    display: grid;
+    gap: 5px;
+}
+.desktop-wallpaper-section h3 {
+    color: var(--text-muted);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+}
+.desktop-wallpaper-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+}
+.desktop-wallpaper-choice {
+    display: grid;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border-default);
+    border-radius: 4px;
+    background: var(--surface-secondary);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.62rem;
+    text-align: left;
+    cursor: pointer;
+}
+.desktop-wallpaper-choice:hover,
+.desktop-wallpaper-choice:focus-visible,
+.desktop-wallpaper-choice[aria-pressed="true"] {
+    border-color: var(--accent-dark);
+    box-shadow: 0 0 0 1px var(--accent-dark);
+}
+.desktop-wallpaper-swatch {
+    display: block;
+    width: 100%;
+    height: 44px;
+    border: 1px solid var(--border-default);
+    border-radius: 2px;
+}
+.desktop-wallpaper-mode {
+    display: grid;
+    gap: 4px;
+    color: var(--text-primary);
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+.desktop-wallpaper-mode .settings-input {
+    width: 100%;
+    min-height: 30px;
+    padding: 4px 6px;
+    font-size: 0.68rem;
+}
+.desktop-wallpaper-upload-preview {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 5px;
+    border: 1px solid var(--border-default);
+    border-radius: 4px;
+    background: var(--surface-secondary);
+    color: var(--text-primary);
+    font-size: 0.62rem;
+    overflow-wrap: anywhere;
+}
+.desktop-wallpaper-upload-preview[hidden] { display: none; }
+.desktop-wallpaper-upload-preview img {
+    width: 76px;
+    height: 44px;
+    flex: none;
+    border: 1px solid var(--border-default);
+    object-fit: cover;
+}
+.desktop-wallpaper-mode select:disabled { opacity: 0.65; }
 .desktop-customize-widget {
     padding: 4px;
     border: 1px solid var(--border-default);

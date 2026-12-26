@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DesktopController;
 use App\Http\Controllers\DesktopCustomizeController;
+use App\Http\Controllers\DesktopWallpaperUploadController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FriendController;
@@ -69,6 +70,9 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/profile/desktop', [DesktopCustomizeController::class, 'update'])
         ->middleware('throttle:30,1')
         ->name('profile.desktop.update');
+    Route::post('/profile/wallpaper', [DesktopWallpaperUploadController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('profile.wallpaper.upload');
     Route::get('/profile/{user}/popover', [ProfileController::class, 'popover'])->name('profile.popover');
     Route::get('/users/{user}/popover', [ProfileController::class, 'popover'])->name('users.popover');
     Route::get('/profile/{user}', [ProfileController::class, 'show'])->name('profile.show');

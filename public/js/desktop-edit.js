@@ -6,6 +6,8 @@
 
     var grid = root.querySelector('.desktop-grid');
     var panel = root.querySelector('[data-desktop-customize-panel]');
+    var wallpaperLayer = root.querySelector('[data-desktop-wallpaper]');
+    var wallpaperMode = panel && panel.querySelector('[data-wallpaper-mode]');
     var ghost = root.querySelector('[data-desktop-drag-ghost]');
     var status = root.querySelector('[data-desktop-customize-status]');
     var columns = Number(root.dataset.desktopColumns);
@@ -16,7 +18,18 @@
     var inFlight = false;
     var editing = false;
     var drag = null;
+    var disabledBeforeRequest = [];
     var layout;
+    var wallpaper = {
+        type: wallpaperLayer && wallpaperLayer.dataset.wallpaperType !== 'default'
+            ? wallpaperLayer.dataset.wallpaperType
+            : null,
+        value: wallpaperLayer && wallpaperLayer.dataset.wallpaperValue || null,
+        mode: wallpaperLayer && wallpaperLayer.dataset.wallpaperMode || null,
+    };
+    var savedWallpaper = Object.assign({}, wallpaper);
+    var wallpaperAvailable = root.dataset.desktopWallpaperAvailable === 'true';
+    var savedWallpaperAvailable = wallpaperAvailable;
 
     try {
         layout = JSON.parse(root.dataset.desktopLayout);
@@ -114,6 +127,79 @@
         return JSON.parse(element.dataset.widgetSizes);
     }
 
+    function wallpaperUrl(path) {
+        if (typeof path !== 'string'
+            || !/^wallpapers\/\d+\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp|gif)$/.test(path)) return null;
+        var base = (root.dataset.desktopStorageBase || '/storage').replace(/\/+$/, '');
+        return base + '/' + path.split('/').map(encodeURIComponent).join('/');
+    }
+
+    function updateWallpaperControls() {
+        if (!wallpaperLayer) return;
+        wallpaperLayer.dataset.wallpaperType = wallpaper.type || 'default';
+        wallpaperLayer.dataset.wallpaperValue = wallpaper.value || '';
+        wallpaperLayer.dataset.wallpaperMode = wallpaper.mode || 'fill';
+
+        if (wallpaper.type === 'upload') {
+            var imageUrl = wallpaperUrl(wallpaper.value);
+            if (imageUrl) wallpaperLayer.style.setProperty('background-image', 'url(' + JSON.stringify(imageUrl) + ')');
+            else wallpaperLayer.style.removeProperty('background-image');
+        } else {
+            wallpaperLayer.style.removeProperty('background-image');
+        }
+
+        panel.querySelectorAll('[data-wallpaper-choice]').forEach(function (button) {
+            button.setAttribute('aria-pressed', String(
+                wallpaper.type === button.dataset.wallpaperType
+                && wallpaper.value === button.dataset.wallpaperValue
+            ));
+        });
+
+        if (wallpaperMode) {
+            var canChooseMode = wallpaper.type === 'preset' || wallpaper.type === 'upload';
+            wallpaperMode.disabled = !canChooseMode;
+            wallpaperMode.value = canChooseMode ? wallpaper.mode || 'fill' : 'fill';
+        }
+
+        var preview = panel.querySelector('[data-wallpaper-upload-preview]');
+        var thumbnail = panel.querySelector('[data-wallpaper-upload-thumbnail]');
+        var label = panel.querySelector('[data-wallpaper-upload-label]');
+        var uploadUrl = wallpaper.type === 'upload' && wallpaperAvailable
+            ? wallpaperUrl(wallpaper.value)
+            : null;
+        if (preview && thumbnail && label) {
+            preview.hidden = !uploadUrl;
+            if (uploadUrl) {
+                thumbnail.src = uploadUrl;
+                label.textContent = wallpaper.value.split('/').pop();
+            } else {
+                thumbnail.removeAttribute('src');
+                label.textContent = '';
+            }
+        }
+
+        var savedUpload = panel.querySelector('[data-wallpaper-use-saved]');
+        if (savedUpload) {
+            savedUpload.hidden = savedWallpaper.type !== 'upload'
+                || !savedWallpaperAvailable
+                || !wallpaperUrl(savedWallpaper.value);
+            savedUpload.setAttribute('aria-pressed', String(
+                wallpaper.type === 'upload' && wallpaper.value === savedWallpaper.value
+            ));
+        }
+    }
+
+    function selectWallpaper(type, value, mode, available) {
+        var canChooseMode = type === 'preset' || type === 'upload';
+        wallpaper = {
+            type: type,
+            value: value,
+            mode: canChooseMode ? (mode || 'fill') : 'fill',
+        };
+        wallpaperAvailable = !!available;
+        updateWallpaperControls();
+    }
+
     function showWidgetHint(type, message, isError) {
         var hint = panel.querySelector('[data-widget-hint-for="' + type + '"]');
         if (!hint) return;
@@ -172,6 +258,7 @@
             button.setAttribute('aria-pressed', String(visible));
             button.querySelector('[data-icon-action-label]').textContent = visible ? 'Hide' : 'Show';
         });
+        updateWallpaperControls();
     }
 
     function setGridMetrics() {
@@ -214,12 +301,13 @@
 
     function finishRequest() {
         inFlight = false;
-        panel.querySelectorAll('button').forEach(function (button) {
-            button.disabled = false;
+        disabledBeforeRequest.forEach(function (control) {
+            control.element.disabled = control.disabled;
         });
+        disabledBeforeRequest = [];
     }
 
-    function sendLayout(value) {
+    function sendLayout(value, wallpaperValue) {
         if (inFlight) return;
 
         var csrf = document.querySelector('meta[name="csrf-token"]');
@@ -229,8 +317,10 @@
         }
 
         inFlight = true;
-        panel.querySelectorAll('button').forEach(function (button) {
-            button.disabled = true;
+        disabledBeforeRequest = Array.prototype.map.call(panel.querySelectorAll('button, select, input'), function (element) {
+            var control = { element: element, disabled: element.disabled };
+            element.disabled = true;
+            return control;
         });
         setStatus('Saving desktop…', false);
 
@@ -241,7 +331,7 @@
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': csrf.content,
             },
-            body: JSON.stringify({ layout: value }),
+            body: JSON.stringify({ layout: value, wallpaper: wallpaperValue }),
         }).then(function (response) {
             return response.json().then(function (data) {
                 if (!response.ok) {
@@ -625,7 +715,7 @@
     });
 
     root.addEventListener('click', function (event) {
-        if (!editing) return;
+        if (!editing || inFlight) return;
 
         var removeButton = event.target.closest('[data-widget-remove]');
         if (removeButton) {
@@ -636,6 +726,23 @@
         var tab = event.target.closest('[data-customize-tab]');
         if (tab) {
             selectTab(tab.dataset.customizeTab);
+            return;
+        }
+        var wallpaperChoice = event.target.closest('[data-wallpaper-choice]');
+        if (wallpaperChoice) {
+            var nextMode = wallpaper.type === 'preset' || wallpaper.type === 'upload'
+                ? wallpaper.mode
+                : 'fill';
+            selectWallpaper(wallpaperChoice.dataset.wallpaperType, wallpaperChoice.dataset.wallpaperValue, nextMode, false);
+            return;
+        }
+        if (event.target.closest('[data-wallpaper-use-saved]')) {
+            selectWallpaper(savedWallpaper.type, savedWallpaper.value, savedWallpaper.mode, savedWallpaperAvailable);
+            return;
+        }
+        if (event.target.closest('[data-wallpaper-upload-trigger]')) {
+            var wallpaperInput = panel.querySelector('[data-wallpaper-file-input]');
+            if (wallpaperInput) wallpaperInput.click();
             return;
         }
         var viewButton = event.target.closest('[data-customize-widget-view]');
@@ -663,7 +770,7 @@
             return;
         }
         if (event.target.closest('[data-desktop-save]')) {
-            sendLayout(layout);
+            sendLayout(layout, wallpaper);
             return;
         }
         if (event.target.closest('[data-desktop-cancel]') || event.target.closest('[data-desktop-customize-close]')) {
@@ -671,12 +778,23 @@
             return;
         }
         if (event.target.closest('[data-desktop-reset]')) {
-            if (window.confirm('Reset your desktop layout to the default? This saves immediately.')) {
-                sendLayout(null);
+            if (window.confirm('Reset your desktop layout and wallpaper to their defaults? This saves immediately.')) {
+                sendLayout(null, { type: null, value: null, mode: null });
             }
             return;
         }
         if (event.target.closest('[data-desktop-item]')) event.preventDefault();
+    });
+
+    root.addEventListener('change', function (event) {
+        if (!editing || inFlight || !event.target.matches('[data-wallpaper-mode]')) return;
+        selectWallpaper(wallpaper.type, wallpaper.value, event.target.value, wallpaperAvailable);
+    });
+
+    window.addEventListener('desktop:wallpaper-uploaded', function (event) {
+        if (!editing || !event.detail || !event.detail.path) return;
+        selectWallpaper('upload', event.detail.path, wallpaper.mode, true);
+        setStatus('Wallpaper uploaded. Save to apply it to your desktop.', false);
     });
 
     root.addEventListener('keydown', function (event) {

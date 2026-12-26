@@ -12,6 +12,18 @@
         'hidden_icons' => $hidden_icons ?? [],
     ];
     $canCustomizeDesktop = request()->routeIs('profile.index');
+    $showImageAdjust = $canCustomizeDesktop
+        || (isset($user) && auth()->check() && auth()->id() === $user->id);
+    $wallpaper = $wallpaper ?? ['type' => null, 'value' => null, 'mode' => null];
+    $wallpaperType = $wallpaper['type'] ?? null;
+    $wallpaperValue = $wallpaper['value'] ?? null;
+    $wallpaperMode = $wallpaper['mode'] ?? 'fill';
+    $wallpaperImage = $wallpaperType === 'upload'
+        && is_string($wallpaperValue)
+        && preg_match('#\Awallpapers/[0-9]+/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp|gif)\z#', $wallpaperValue)
+        && \Illuminate\Support\Facades\Storage::disk('public')->exists($wallpaperValue)
+            ? \Illuminate\Support\Facades\Storage::disk('public')->url($wallpaperValue)
+            : null;
 @endphp
 <div data-desktop-root data-desktop-view="desktop"
      data-desktop-can-customize="{{ $canCustomizeDesktop ? 'true' : 'false' }}"
@@ -21,7 +33,16 @@
      data-desktop-row-height="{{ \App\Services\DesktopRegistry::GRID['min_row_px'] }}"
      data-desktop-icon-width="{{ \App\Services\DesktopRegistry::ICON_SIZE['w'] }}"
      data-desktop-icon-height="{{ \App\Services\DesktopRegistry::ICON_SIZE['h'] }}"
-     data-desktop-save-url="{{ route('profile.desktop.update') }}">
+     data-desktop-save-url="{{ route('profile.desktop.update') }}"
+     data-desktop-storage-base="{{ asset('storage') }}"
+     data-desktop-wallpaper-available="{{ $wallpaperImage ? 'true' : 'false' }}">
+    <div class="desktop-wallpaper"
+         data-desktop-wallpaper
+         data-wallpaper-type="{{ $wallpaperType ?? 'default' }}"
+         data-wallpaper-value="{{ $wallpaperValue ?? '' }}"
+         data-wallpaper-mode="{{ $wallpaperMode }}"
+         @if($wallpaperImage) style="background-image: url('{{ $wallpaperImage }}')" @endif
+         aria-hidden="true"></div>
     @include('partials.desktop.view-toggle')
 
     <div class="desktop-grid">
@@ -48,12 +69,61 @@
             <div class="desktop-customize-body">
                 <div class="desktop-customize-tabs" role="tablist" aria-label="Customize options">
                     <button type="button" role="tab" class="desktop-customize-tab is-active"
-                            id="desktopWidgetsTab" aria-controls="desktopWidgetsPanel" aria-selected="true"
+                            id="desktopWallpaperTab" aria-controls="desktopWallpaperPanel" aria-selected="true"
+                            data-customize-tab="wallpaper">Wallpaper</button>
+                    <button type="button" role="tab" class="desktop-customize-tab"
+                            id="desktopWidgetsTab" aria-controls="desktopWidgetsPanel" aria-selected="false"
                             data-customize-tab="widgets">Widgets</button>
                     <button type="button" role="tab" class="desktop-customize-tab"
                             id="desktopIconsTab" aria-controls="desktopIconsPanel" aria-selected="false"
                             data-customize-tab="icons">Icons</button>
                 </div>
+                <section class="desktop-customize-list" id="desktopWallpaperPanel" role="tabpanel"
+                         aria-labelledby="desktopWallpaperTab" data-customize-content="wallpaper">
+                    @foreach(['preset' => 'Presets', 'color' => 'Colors', 'pattern' => 'Patterns'] as $wallpaperCategory => $categoryLabel)
+                        <div class="desktop-wallpaper-section">
+                            <h3>{{ $categoryLabel }}</h3>
+                            <div class="desktop-wallpaper-choices">
+                                @foreach(\App\Services\DesktopRegistry::WALLPAPERS[$wallpaperCategory] as $wallpaperKey)
+                                    <button type="button" class="desktop-wallpaper-choice"
+                                            data-wallpaper-choice
+                                            data-wallpaper-type="{{ $wallpaperCategory }}"
+                                            data-wallpaper-value="{{ $wallpaperKey }}"
+                                            aria-pressed="false">
+                                        <span class="desktop-wallpaper-swatch"
+                                              data-wallpaper-preview
+                                              data-wallpaper-type="{{ $wallpaperCategory }}"
+                                              data-wallpaper-value="{{ $wallpaperKey }}"
+                                              data-wallpaper-mode="fill"
+                                              aria-hidden="true"></span>
+                                        <span>{{ ucfirst(str_replace('-', ' ', $wallpaperKey)) }}</span>
+                                    </button>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                    <div class="desktop-wallpaper-section">
+                        <h3>Upload</h3>
+                        <input type="file" id="wallpaperInput" accept="image/jpeg,image/png,image/webp,image/gif"
+                               data-wallpaper-file-input hidden
+                               onchange="openImageAdjustModal(this, 'wallpaper')">
+                        <button type="button" class="settings-btn" data-wallpaper-upload-trigger>Choose image…</button>
+                        <button type="button" class="settings-btn" data-wallpaper-use-saved hidden>Use saved upload</button>
+                        <div class="desktop-wallpaper-upload-preview" data-wallpaper-upload-preview hidden>
+                            <img data-wallpaper-upload-thumbnail alt="Selected wallpaper preview">
+                            <span data-wallpaper-upload-label></span>
+                        </div>
+                    </div>
+                    <label class="desktop-wallpaper-mode">
+                        <span>Display mode</span>
+                        <select class="settings-input" data-wallpaper-mode>
+                            @foreach(\App\Services\DesktopRegistry::WALLPAPER_MODES as $mode)
+                                <option value="{{ $mode }}">{{ ucfirst($mode) }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <p class="settings-hint" data-wallpaper-mode-hint>Display mode applies to presets and uploads. Colors and patterns use Fill.</p>
+                </section>
                 <section class="desktop-customize-list" id="desktopWidgetsPanel" role="tabpanel"
                          aria-labelledby="desktopWidgetsTab" data-customize-content="widgets">
                     @foreach(\App\Services\DesktopRegistry::WIDGETS as $type => $definition)
@@ -157,6 +227,10 @@
         </aside>
     @endif
 </div>
+
+@if($showImageAdjust)
+    @include('partials.image-adjust-modal')
+@endif
 
 @include('partials.desktop.view-toggle-script')
 
