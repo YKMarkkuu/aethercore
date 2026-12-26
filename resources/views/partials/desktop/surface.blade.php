@@ -18,6 +18,7 @@
      data-desktop-layout='@json($desktopEditorLayout, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG)'
      data-desktop-columns="{{ \App\Services\DesktopRegistry::GRID['columns'] }}"
      data-desktop-rows="{{ \App\Services\DesktopRegistry::GRID['rows'] }}"
+     data-desktop-row-height="{{ \App\Services\DesktopRegistry::GRID['min_row_px'] }}"
      data-desktop-icon-width="{{ \App\Services\DesktopRegistry::ICON_SIZE['w'] }}"
      data-desktop-icon-height="{{ \App\Services\DesktopRegistry::ICON_SIZE['h'] }}"
      data-desktop-save-url="{{ route('profile.desktop.update') }}">
@@ -60,20 +61,68 @@
                             $view = $definition['views'][$definition['default_view']];
                             $size = $view['sizes'][$view['default_size']];
                         @endphp
-                        <button type="button" class="desktop-customize-item"
-                                data-customize-widget="{{ $type }}"
-                                data-widget-title="{{ $definition['title'] }}"
-                                data-widget-view="{{ $definition['default_view'] }}"
-                                data-widget-width="{{ $size['w'] }}"
-                                data-widget-height="{{ $size['h'] }}"
-                                data-widget-icon="{{ $definition['icon'] }}"
-                                aria-pressed="false">
-                            <span class="desktop-customize-item-icon" data-customize-widget-icon>
-                                @include('partials.icon', ['type' => $definition['icon'], 'size' => 16])
-                            </span>
-                            <span>{{ $definition['title'] }}</span>
-                            <span class="desktop-customize-item-action" data-widget-action-label>Add</span>
-                        </button>
+                        <div class="desktop-customize-widget">
+                            <button type="button" class="desktop-customize-item"
+                                    data-customize-widget="{{ $type }}"
+                                    data-widget-title="{{ $definition['title'] }}"
+                                    data-widget-view="{{ $definition['default_view'] }}"
+                                    data-widget-width="{{ $size['w'] }}"
+                                    data-widget-height="{{ $size['h'] }}"
+                                    data-widget-sizes='@json($view['sizes'])'
+                                    data-widget-icon="{{ $definition['icon'] }}"
+                                    aria-pressed="false">
+                                <span class="desktop-customize-item-icon" data-customize-widget-icon>
+                                    @include('partials.icon', ['type' => $definition['icon'], 'size' => 16])
+                                </span>
+                                <span>{{ $definition['title'] }}</span>
+                                <span class="desktop-customize-item-action" data-widget-action-label>Add</span>
+                            </button>
+                            <div class="desktop-customize-widget-options" data-widget-options-for="{{ $type }}" hidden>
+                                <span class="desktop-customize-field-label">View</span>
+                                <div class="desktop-customize-view-options">
+                                    @foreach($definition['views'] as $viewName => $viewDefinition)
+                                        @php $locked = \App\Services\DesktopRegistry::isLocked($viewDefinition); @endphp
+                                        <button type="button" class="desktop-customize-view"
+                                                data-customize-widget-view="{{ $type }}"
+                                                data-view-name="{{ $viewName }}"
+                                                data-view-default-size="{{ $viewDefinition['default_size'] }}"
+                                                data-view-sizes='@json($viewDefinition['sizes'])'
+                                                aria-pressed="false" @disabled($locked)>
+                                            <span class="desktop-customize-view-name">
+                                                {{ ucfirst(str_replace('-', ' ', $viewName)) }}
+                                                @if($locked)
+                                                    <span class="desktop-customize-lock" aria-label="Locked">
+                                                        @include('partials.icon', ['type' => 'lock', 'size' => 14])
+                                                    </span>
+                                                @endif
+                                            </span>
+                                            <span class="desktop-customize-view-details">
+                                                Default {{ $viewDefinition['default_size'] }} · Sizes {{ implode(', ', array_keys($viewDefinition['sizes'])) }}
+                                            </span>
+                                        </button>
+                                    @endforeach
+                                </div>
+                                @foreach($definition['views'] as $viewName => $viewDefinition)
+                                    @php $sizeViewLocked = \App\Services\DesktopRegistry::isLocked($viewDefinition); @endphp
+                                    <div class="desktop-customize-size-options" data-widget-size-options="{{ $type }}"
+                                         data-widget-size-view="{{ $viewName }}" hidden>
+                                        <span class="desktop-customize-field-label">Size</span>
+                                        @foreach($viewDefinition['sizes'] as $sizeName => $dimensions)
+                                            <button type="button" class="desktop-customize-size"
+                                                    data-customize-size="{{ $type }}"
+                                                    data-size-view="{{ $viewName }}"
+                                                    data-size-name="{{ $sizeName }}"
+                                                    data-size-width="{{ $dimensions['w'] }}"
+                                                    data-size-height="{{ $dimensions['h'] }}"
+                                                    aria-pressed="false" @disabled($sizeViewLocked)>
+                                                {{ $sizeName }}
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                @endforeach
+                                <div class="desktop-customize-hint hidden" data-widget-hint-for="{{ $type }}" role="status" aria-live="polite"></div>
+                            </div>
+                        </div>
                     @endforeach
                 </section>
                 <section class="desktop-customize-list hidden" id="desktopIconsPanel" role="tabpanel"

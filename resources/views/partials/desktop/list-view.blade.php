@@ -9,9 +9,13 @@
 
     <section class="desktop-list-widgets" aria-label="Desktop widgets">
         @foreach ($widgets as $widget)
+            @php
+                $widgetViewDefinition = \App\Services\DesktopRegistry::WIDGETS[$widget['type']]['views'][$widget['view']];
+            @endphp
             <article class="desktop-widget-frame"
                      data-desktop-item data-desktop-widget
                      data-widget-id="{{ $widget['id'] }}" data-widget-type="{{ $widget['type'] }}" data-widget-view="{{ $widget['view'] }}"
+                 data-widget-sizes='@json($widgetViewDefinition['sizes'])'
                      data-desktop-x="{{ $widget['x'] }}" data-desktop-y="{{ $widget['y'] }}"
                      data-desktop-w="{{ $widget['w'] }}" data-desktop-h="{{ $widget['h'] }}"
                      tabindex="-1"
@@ -22,6 +26,9 @@
                     <span class="desktop-item-handle" aria-hidden="true">Move</span>
                     <button type="button" class="desktop-widget-remove" data-widget-remove aria-label="Remove {{ $widget['title'] }} widget">×</button>
                 </header>
+                <button type="button" class="desktop-widget-resize" data-widget-resize aria-label="Resize {{ $widget['title'] }} widget">
+                    <span aria-hidden="true"></span>
+                </button>
                 <div class="desktop-widget-body" @if ($widget['refresh']) data-widget-refresh="{{ $widget['refresh'] }}" @endif>
                     @if ($widget['type'] === 'friends')
                         @include($widget['partial'], [$widget['data_var'] => $widget['data'], 'listId' => 'desktopFriendsList', 'emptyId' => 'desktopFriendsEmpty'])

@@ -10,6 +10,7 @@
     var status = root.querySelector('[data-desktop-customize-status]');
     var columns = Number(root.dataset.desktopColumns);
     var rows = Number(root.dataset.desktopRows);
+    var rowHeight = Number(root.dataset.desktopRowHeight);
     var iconWidth = Number(root.dataset.desktopIconWidth);
     var iconHeight = Number(root.dataset.desktopIconHeight);
     var inFlight = false;
@@ -99,6 +100,47 @@
         element.style.setProperty('--desktop-y', record.y);
     }
 
+    function widgetForType(type) {
+        return layout.widgets.filter(function (item) { return item.type === type; })[0] || null;
+    }
+
+    function elementForWidget(record) {
+        return Array.prototype.find.call(root.querySelectorAll('[data-desktop-widget]'), function (element) {
+            return element.dataset.widgetId === record.id;
+        }) || null;
+    }
+
+    function widgetSizes(element) {
+        return JSON.parse(element.dataset.widgetSizes);
+    }
+
+    function showWidgetHint(type, message, isError) {
+        var hint = panel.querySelector('[data-widget-hint-for="' + type + '"]');
+        if (!hint) return;
+        hint.textContent = message;
+        hint.classList.toggle('hidden', !message);
+        hint.classList.toggle('is-error', !!isError);
+        if (message) {
+            window.setTimeout(function () {
+                if (hint.textContent === message) {
+                    hint.textContent = '';
+                    hint.classList.add('hidden');
+                    hint.classList.remove('is-error');
+                }
+            }, 2500);
+        }
+    }
+
+    function applyWidgetSize(element, record, width, height) {
+        record.w = width;
+        record.h = height;
+        element.dataset.desktopW = String(width);
+        element.dataset.desktopH = String(height);
+        element.style.setProperty('--desktop-w', width);
+        element.style.setProperty('--desktop-h', height);
+        updatePanel();
+    }
+
     function updatePanel() {
         Array.prototype.forEach.call(panel.querySelectorAll('[data-customize-widget]'), function (button) {
             var exists = layout.widgets.some(function (item) {
@@ -106,6 +148,23 @@
             });
             button.setAttribute('aria-pressed', String(exists));
             button.querySelector('[data-widget-action-label]').textContent = exists ? 'Remove' : 'Add';
+        });
+        Array.prototype.forEach.call(panel.querySelectorAll('[data-widget-options-for]'), function (options) {
+            var widget = widgetForType(options.dataset.widgetOptionsFor);
+            options.hidden = !widget;
+            options.querySelectorAll('[data-customize-widget-view]').forEach(function (button) {
+                var selected = widget && widget.view === button.dataset.viewName;
+                button.setAttribute('aria-pressed', String(!!selected));
+            });
+            options.querySelectorAll('[data-widget-size-options]').forEach(function (sizes) {
+                var visible = widget && widget.view === sizes.dataset.widgetSizeView;
+                sizes.hidden = !visible;
+                sizes.querySelectorAll('[data-customize-size]').forEach(function (button) {
+                    button.setAttribute('aria-pressed', String(!!visible
+                        && widget.w === Number(button.dataset.sizeWidth)
+                        && widget.h === Number(button.dataset.sizeHeight)));
+                });
+            });
         });
         Array.prototype.forEach.call(panel.querySelectorAll('[data-customize-icon]'), function (button) {
             var key = button.dataset.customizeIcon;
@@ -118,7 +177,7 @@
     function setGridMetrics() {
         var width = grid.getBoundingClientRect().width / columns;
         grid.style.setProperty('--desktop-cell-width', width + 'px');
-        grid.style.setProperty('--desktop-cell-height', '50px');
+        grid.style.setProperty('--desktop-cell-height', rowHeight + 'px');
     }
 
     function enterEditMode() {
@@ -254,6 +313,7 @@
         widget.dataset.widgetId = record.id;
         widget.dataset.widgetType = record.type;
         widget.dataset.widgetView = record.view;
+        widget.dataset.widgetSizes = button.dataset.widgetSizes;
         widget.dataset.desktopW = String(record.w);
         widget.dataset.desktopH = String(record.h);
         widget.tabIndex = 0;
@@ -278,6 +338,13 @@
         remove.textContent = '×';
         header.appendChild(remove);
 
+        var resize = document.createElement('button');
+        resize.type = 'button';
+        resize.className = 'desktop-widget-resize';
+        resize.dataset.widgetResize = '';
+        resize.setAttribute('aria-label', 'Resize ' + button.dataset.widgetTitle + ' widget');
+        resize.appendChild(document.createElement('span'));
+
         var body = document.createElement('div');
         body.className = 'desktop-widget-body';
         var empty = document.createElement('p');
@@ -286,6 +353,7 @@
         body.appendChild(empty);
 
         widget.appendChild(header);
+        widget.appendChild(resize);
         widget.appendChild(body);
         applyPosition(widget, record);
         widget.style.setProperty('--desktop-w', record.w);
@@ -330,6 +398,107 @@
         layout.widgets = layout.widgets.filter(function (item) { return item !== record; });
         element.remove();
         updatePanel();
+    }
+
+    function changeWidgetView(button) {
+        if (button.disabled) return;
+        var type = button.dataset.customizeWidgetView;
+        var record = widgetForType(type);
+        var element = record && elementForWidget(record);
+        if (!record || !element) return;
+
+        var sizes = JSON.parse(button.dataset.viewSizes);
+        var width = record.w;
+        var height = record.h;
+        var validSize = Object.keys(sizes).some(function (name) {
+            return sizes[name].w === width && sizes[name].h === height;
+        });
+        var adjusted = !validSize;
+        if (adjusted) {
+            var defaultSize = sizes[button.dataset.viewDefaultSize];
+            width = defaultSize.w;
+            height = defaultSize.h;
+        }
+        if (!canPlace(record.x, record.y, width, height, record)) {
+            showWidgetHint(type, 'That view size would overlap or exceed the desktop.', true);
+            return;
+        }
+
+        record.view = button.dataset.viewName;
+        element.dataset.widgetView = record.view;
+        element.dataset.widgetSizes = JSON.stringify(sizes);
+        applyWidgetSize(element, record, width, height);
+        showWidgetHint(type, adjusted ? 'Size adjusted to fit view.' : '', false);
+    }
+
+    function changeWidgetSize(button) {
+        var type = button.dataset.customizeSize;
+        var record = widgetForType(type);
+        var element = record && elementForWidget(record);
+        if (!record || !element || record.view !== button.dataset.sizeView || button.disabled) return;
+
+        var width = Number(button.dataset.sizeWidth);
+        var height = Number(button.dataset.sizeHeight);
+        if (!canPlace(record.x, record.y, width, height, record)) {
+            showWidgetHint(type, 'That size would overlap or exceed the desktop.', true);
+            return;
+        }
+        applyWidgetSize(element, record, width, height);
+        showWidgetHint(type, '', false);
+    }
+
+    function nearestSize(sizes, width, height) {
+        var nearest = null;
+        var distance = Infinity;
+        Object.keys(sizes).forEach(function (name) {
+            var candidate = sizes[name];
+            var nextDistance = Math.abs(candidate.w - width) + Math.abs(candidate.h - height);
+            if (nextDistance < distance) {
+                nearest = { name: name, w: candidate.w, h: candidate.h };
+                distance = nextDistance;
+            }
+        });
+        return nearest;
+    }
+
+    function nearestDirectionalSize(sizes, current, direction) {
+        var targetWidth = current.w + (direction === 'ArrowRight' ? 1 : direction === 'ArrowLeft' ? -1 : 0);
+        var targetHeight = current.h + (direction === 'ArrowDown' ? 1 : direction === 'ArrowUp' ? -1 : 0);
+        var nearest = null;
+        var distance = Infinity;
+
+        Object.keys(sizes).forEach(function (name) {
+            var candidate = sizes[name];
+            var movesInDirection = direction === 'ArrowRight' ? candidate.w > current.w
+                : direction === 'ArrowLeft' ? candidate.w < current.w
+                    : direction === 'ArrowDown' ? candidate.h > current.h
+                        : candidate.h < current.h;
+            if (!movesInDirection) return;
+
+            var nextDistance = Math.abs(candidate.w - targetWidth) + Math.abs(candidate.h - targetHeight);
+            if (nextDistance < distance) {
+                nearest = candidate;
+                distance = nextDistance;
+            }
+        });
+        return nearest;
+    }
+
+    function resizeWidgetTo(element, width, height) {
+        var record = recordFor(element);
+        if (!record || !element.hasAttribute('data-desktop-widget')) return false;
+        var sizes = widgetSizes(element);
+        var isRegisteredSize = Object.keys(sizes).some(function (name) {
+            return sizes[name].w === width && sizes[name].h === height;
+        });
+        if (!isRegisteredSize) return false;
+        if (!canPlace(record.x, record.y, width, height, record)) {
+            showWidgetHint(record.type, 'That size would overlap or exceed the desktop.', true);
+            return false;
+        }
+        applyWidgetSize(element, record, width, height);
+        showWidgetHint(record.type, '', false);
+        return true;
     }
 
     function toggleIcon(button) {
@@ -390,8 +559,12 @@
 
     root.addEventListener('pointerdown', function (event) {
         if (!editing || event.button !== 0) return;
-        var element = event.target.closest('[data-desktop-item]');
-        if (!element || event.target.closest('[data-widget-remove]')) return;
+        if (event.target.closest('[data-widget-remove]')) return;
+        var resizeHandle = event.target.closest('[data-widget-resize]');
+        var element = resizeHandle
+            ? resizeHandle.closest('[data-desktop-widget]')
+            : event.target.closest('[data-desktop-item]');
+        if (!element) return;
         var record = recordFor(element);
         if (!record) return;
         event.preventDefault();
@@ -399,11 +572,13 @@
         drag = {
             element: element,
             record: record,
+            mode: resizeHandle ? 'resize' : 'move',
             pointerId: event.pointerId,
             startX: event.clientX,
             startY: event.clientY,
             x: record.x,
             y: record.y,
+            size: null,
             moved: false,
         };
         if (element.setPointerCapture) element.setPointerCapture(event.pointerId);
@@ -414,17 +589,34 @@
         if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 3) return;
         drag.moved = true;
         var rect = grid.getBoundingClientRect();
-        var metrics = grid.getBoundingClientRect().width / columns;
-        drag.x = Math.floor((event.clientX - rect.left) / metrics);
-        drag.y = Math.floor((event.clientY - rect.top) / 50);
-        var dimensions = dimensionsFor(drag.element);
-        showGhost(drag.x, drag.y, dimensions.width, dimensions.height);
+        var cellWidth = rect.width / columns;
+        if (drag.mode === 'resize') {
+            var width = Math.max(1, Math.floor((event.clientX - rect.left) / cellWidth) - drag.record.x + 1);
+            var height = Math.max(1, Math.floor((event.clientY - rect.top) / rowHeight) - drag.record.y + 1);
+            drag.size = nearestSize(widgetSizes(drag.element), width, height);
+            if (drag.size) {
+                showGhost(drag.record.x, drag.record.y, drag.size.w, drag.size.h);
+            } else {
+                ghost.classList.add('hidden');
+            }
+        } else {
+            drag.x = Math.floor((event.clientX - rect.left) / cellWidth);
+            drag.y = Math.floor((event.clientY - rect.top) / rowHeight);
+            var dimensions = dimensionsFor(drag.element);
+            showGhost(drag.x, drag.y, dimensions.width, dimensions.height);
+        }
     });
 
     window.addEventListener('pointerup', function (event) {
         if (!drag || event.pointerId !== drag.pointerId) return;
         var rejected = false;
-        if (drag.moved) rejected = !moveItem(drag.element, drag.x, drag.y);
+        if (drag.moved) {
+            if (drag.mode === 'resize') {
+                rejected = !drag.size || !resizeWidgetTo(drag.element, drag.size.w, drag.size.h);
+            } else {
+                rejected = !moveItem(drag.element, drag.x, drag.y);
+            }
+        }
         clearDrag(rejected);
     });
 
@@ -444,6 +636,16 @@
         var tab = event.target.closest('[data-customize-tab]');
         if (tab) {
             selectTab(tab.dataset.customizeTab);
+            return;
+        }
+        var viewButton = event.target.closest('[data-customize-widget-view]');
+        if (viewButton) {
+            changeWidgetView(viewButton);
+            return;
+        }
+        var sizeButton = event.target.closest('[data-customize-size]');
+        if (sizeButton) {
+            changeWidgetSize(sizeButton);
             return;
         }
         var widgetButton = event.target.closest('[data-customize-widget]');
@@ -503,7 +705,6 @@
             return;
         }
 
-        if (event.shiftKey) return;
         var offsets = {
             ArrowLeft: [-1, 0],
             ArrowRight: [1, 0],
@@ -514,6 +715,18 @@
         if (!offset) return;
         event.preventDefault();
         var record = recordFor(element);
+        if (event.shiftKey) {
+            if (!element.hasAttribute('data-desktop-widget')) return;
+            var sizes = widgetSizes(element);
+            var exactWidth = record.w + (event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0);
+            var exactHeight = record.h + (event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0);
+            var exactSize = Object.keys(sizes).map(function (name) { return sizes[name]; }).filter(function (size) {
+                return size.w === exactWidth && size.h === exactHeight;
+            })[0];
+            var nextSize = exactSize || nearestDirectionalSize(sizes, record, event.key);
+            if (nextSize) resizeWidgetTo(element, nextSize.w, nextSize.h);
+            return;
+        }
         moveItem(element, record.x + offset[0], record.y + offset[1]);
     });
 
