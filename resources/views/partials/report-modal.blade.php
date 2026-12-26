@@ -3,7 +3,7 @@
      the Share and Create-Space modals). Any "Report" button anywhere
      on the page opens it via window.openReportModal(type, id), where
      type is one of the short keys Report::REPORTABLE_TYPES understands
-     ('post', 'comment', 'message', 'space_message', 'user'). -->
+     ('post', 'comment', 'message', 'space_message', 'user', 'desktop'). -->
 <div class="settings-modal hidden" id="reportModal">
     <div class="settings-modal-content" style="max-width: 380px; height: auto;">
         <div class="settings-modal-header">

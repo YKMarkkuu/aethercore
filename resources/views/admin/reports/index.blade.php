@@ -14,7 +14,7 @@
     <input type="hidden" name="status" value="{{ $status }}">
     <select name="type" class="settings-input" onchange="this.form.submit()">
         <option value="">All types</option>
-        @foreach(['post' => 'Posts', 'comment' => 'Comments', 'message' => 'Messages', 'space_message' => 'Space Messages', 'user' => 'Users'] as $key => $label)
+        @foreach(['post' => 'Posts', 'comment' => 'Comments', 'message' => 'Messages', 'space_message' => 'Space Messages', 'user' => 'Users', 'desktop' => 'Desktops'] as $key => $label)
             <option value="{{ $key }}" @selected($type === $key)>{{ $label }}</option>
         @endforeach
     </select>
@@ -36,7 +36,7 @@
             <div style="border-bottom: 1px solid #e0dcd0; padding: 0.6rem 0.3rem;">
                 <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #6a6a6a; flex-wrap: wrap; gap: 0.3rem;">
                     <span>
-                        <strong style="color: #1e1e1e;">{{ class_basename($report->reportable_type) }}</strong>
+                        <strong style="color: #1e1e1e;">{{ $report->reportable_type === \App\Models\Profile::class ? 'Desktop' : class_basename($report->reportable_type) }}</strong>
                         reported by
                         @if($report->reporter)
                             <a href="{{ route('profile.show', $report->reporter) }}">{{ $report->reporter->display_name }}</a>
@@ -57,6 +57,13 @@
                         @if($report->reportable_type === \App\Models\User::class)
                             <a href="{{ route('profile.show', $report->reportable) }}">{{ $report->reportable->display_name }}</a>
                             (@ {{ $report->reportable->username }})
+                        @elseif($report->reportable_type === \App\Models\Profile::class)
+                            @if($report->reportable->user)
+                                Desktop for <a href="{{ route('profile.show', $report->reportable->user) }}">{{ $report->reportable->user->display_name }}</a>
+                                — Wallpaper: {{ $report->reportable->wallpaper_type ? ucfirst($report->reportable->wallpaper_type) : 'Default' }}
+                            @else
+                                <em>This profile no longer exists.</em>
+                            @endif
                         @else
                             {{ \Illuminate\Support\Str::limit(strip_tags($report->reportable->content ?? ''), 200) }}
                         @endif
@@ -72,10 +79,16 @@
                             <button type="submit" class="settings-btn" style="font-size: 0.7rem;">Dismiss</button>
                         </form>
 
-                        @if($report->reportable_type !== \App\Models\User::class)
+                        @if($report->reportable_type !== \App\Models\User::class && $report->reportable_type !== \App\Models\Profile::class)
                             <form action="{{ route('admin.reports.delete-content', $report) }}" method="POST" data-confirm="Delete this content?" data-confirm-danger="true" data-confirm-title="Delete Content">
                                 @csrf
                                 <button type="submit" class="settings-btn settings-btn-danger" style="font-size: 0.7rem;">Delete Content</button>
+                            </form>
+                        @endif
+                        @if($report->reportable_type === \App\Models\Profile::class)
+                            <form action="{{ route('admin.reports.remove-wallpaper', $report) }}" method="POST" data-confirm="Remove this user's desktop wallpaper?" data-confirm-danger="true" data-confirm-title="Remove Wallpaper">
+                                @csrf
+                                <button type="submit" class="settings-btn settings-btn-danger" style="font-size: 0.7rem;">Remove Wallpaper</button>
                             </form>
                         @endif
 
@@ -92,6 +105,9 @@
                     <div style="font-size: 0.65rem; color: #6a6a6a; margin-top: 0.4rem;">
                         {{ ucfirst($report->status) }} by {{ $report->reviewer->display_name ?? 'system' }} {{ $report->reviewed_at?->diffForHumans() }}
                     </div>
+                    @if($report->reportable_type === \App\Models\Profile::class && $report->status === 'actioned')
+                        <div style="font-size: 0.65rem; color: #6a6a6a;">Action: desktop wallpaper removed; uploaded files are retained privately.</div>
+                    @endif
                 @endif
             </div>
         @empty

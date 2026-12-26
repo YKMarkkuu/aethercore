@@ -230,6 +230,7 @@
                     @endif
 
                     <button type="button" class="xp-action-btn xp-action-btn-danger" onclick="openReportModal('user', {{ $user->id }})">Report</button>
+                    <button type="button" class="xp-action-btn xp-action-btn-danger" onclick="openReportModal('desktop', {{ $user->profile->id }})">Report Desktop</button>
                 @endif
             </div>
 

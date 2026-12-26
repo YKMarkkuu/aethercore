@@ -13,7 +13,7 @@ class Report extends Model
     /**
      * Allowlist of everything a report can target. A future
      * ReportController should map the client's short type string
-     * ("post", "comment", ...) through this array rather than trusting
+     * ("post", "comment", "desktop", ...) through this array rather than trusting
      * a raw ::class string from the request — that's the difference
      * between "user reports a comment" and "user reports an arbitrary
      * model of their choosing."
@@ -24,6 +24,7 @@ class Report extends Model
         'message' => Message::class,
         'space_message' => SpaceMessage::class,
         'user' => User::class,
+        'desktop' => Profile::class,
     ];
 
     public function reporter()

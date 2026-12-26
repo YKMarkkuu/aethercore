@@ -182,6 +182,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
         Route::post('/reports/{report}/dismiss', [AdminReportController::class, 'dismiss'])->name('reports.dismiss');
         Route::post('/reports/{report}/delete-content', [AdminReportController::class, 'deleteContent'])->name('reports.delete-content');
+        Route::post('/reports/{report}/remove-wallpaper', [AdminReportController::class, 'removeWallpaper'])->name('reports.remove-wallpaper');
 
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::post('/users/{user}/suspend', [AdminUserController::class, 'suspend'])->name('users.suspend');
