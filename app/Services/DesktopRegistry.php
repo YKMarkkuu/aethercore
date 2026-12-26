@@ -19,6 +19,17 @@ final class DesktopRegistry
         'min_row_px' => 50,
     ];
 
+    public const LAYOUT_VERSION = 1;
+
+    /** Wallpaper keys only, never free hex. CSS and art arrive with the wallpaper step. */
+    public const WALLPAPER_MODES = ['fill', 'tile', 'center'];
+
+    public const WALLPAPERS = [
+        'preset'  => ['dusk-hills', 'harbor', 'night-sky', 'paper-desk'],
+        'color'   => ['blue', 'deep-blue', 'cream', 'grey'],
+        'pattern' => ['grid', 'dots', 'weave', 'stripes'],
+    ];
+
     public const ICON_SIZE = ['w' => 2, 'h' => 2];
 
     /** Icons fill column x=0 top to bottom, then x=2. */
@@ -43,7 +54,11 @@ final class DesktopRegistry
                 'vinyl' => [
                     'partial'      => 'partials.profile.top-albums-vinyl',
                     'default_size' => 'M',
-                    'sizes'        => ['M' => ['w' => 10, 'h' => 6]],
+                    'sizes'        => [
+                        'S' => ['w' => 8, 'h' => 6],
+                        'M' => ['w' => 10, 'h' => 6],
+                        'L' => ['w' => 13, 'h' => 8],
+                    ],
                 ],
             ],
         ],
@@ -58,7 +73,10 @@ final class DesktopRegistry
                 'cassette' => [
                     'partial'      => 'partials.profile.top-songs-cassette',
                     'default_size' => 'M',
-                    'sizes'        => ['M' => ['w' => 6, 'h' => 9]],
+                    'sizes'        => [
+                        'M' => ['w' => 6, 'h' => 9],
+                        'L' => ['w' => 7, 'h' => 10],
+                    ],
                 ],
             ],
         ],
@@ -73,7 +91,10 @@ final class DesktopRegistry
                 'rolodex' => [
                     'partial'      => 'partials.profile.top-artists-rolodex',
                     'default_size' => 'M',
-                    'sizes'        => ['M' => ['w' => 5, 'h' => 8]],
+                    'sizes'        => [
+                        'M' => ['w' => 5, 'h' => 8],
+                        'L' => ['w' => 7, 'h' => 9],
+                    ],
                 ],
             ],
         ],
@@ -88,7 +109,11 @@ final class DesktopRegistry
                 'buddy-cards' => [
                     'partial'      => 'partials.profile.top-friends',
                     'default_size' => 'M',
-                    'sizes'        => ['M' => ['w' => 4, 'h' => 6]],
+                    'sizes'        => [
+                        'S' => ['w' => 4, 'h' => 4],
+                        'M' => ['w' => 4, 'h' => 6],
+                        'L' => ['w' => 5, 'h' => 8],
+                    ],
                 ],
             ],
         ],
@@ -118,6 +143,15 @@ final class DesktopRegistry
 
             return $item + $view['sizes'][$view['default_size']];
         }, self::DEFAULT_WIDGETS);
+    }
+
+    /**
+     * A view may carry 'locked' => true (padlock in the picker, rejected on save).
+     * Nothing is locked yet.
+     */
+    public static function isLocked(array $view): bool
+    {
+        return (bool) ($view['locked'] ?? false);
     }
 
     /** Grid position for the Nth icon (0-based), features first, then Spaces. */
